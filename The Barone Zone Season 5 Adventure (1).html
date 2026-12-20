@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Barone Zone — Season 5 Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=VT323&family=Workbench&display=swap" rel="stylesheet" />
+  <!--
+    The Barone Zone: Season 5 Choose-Your-Own-Adventure
+    Style: Flat ASCII-inspired 1980s text adventure
+    Palette: Royal Indigo, Crimson, Galaxy Cyan, Solar Gold, Nebula Magenta, Ink, Sclera White
+  -->
+  <style>
+    :root {
+      --indigo-deep: #14183f;
+      --indigo-mid: #1a2057;
+      --indigo: #202a7a;
+      --indigo-bright: #2a3799;
+      --crimson: #e02727;
+      --cyan: #00a0c6;
+      --gold: #ffc20e;
+      --magenta: #b83d82;
+      --ink: #0b0e24;
+      --sclera: #f4f5fb;
+      --muted: rgba(244, 245, 251, 0.72);
+
+      --font-mono: "IBM Plex Mono", "Courier New", Courier, monospace;
+      --font-display: "Workbench", "Workhorse", "VT323", "IBM Plex Mono", "Courier New", Courier, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--sclera);
+      background-color: var(--ink);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(32, 42, 122, 0.35), transparent 52%),
+        radial-gradient(circle at 85% 100%, rgba(184, 61, 130, 0.14), transparent 48%);
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 1px dashed var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* ================================================================
+       1. LAYOUT SHELL
+       ================================================================ */
+    .app-shell {
+      max-width: 720px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 20px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: screenFade 0.15s ease-out both;
+    }
+
+    @keyframes screenFade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes shakeFail {
+      0%, 100% { transform: translateX(0); }
+      20%      { transform: translateX(-4px); }
+      40%      { transform: translateX(4px); }
+      60%      { transform: translateX(-3px); }
+      80%      { transform: translateX(3px); }
+    }
+
+    @keyframes cursorBlink {
+      0%, 49%   { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes winCycle {
+      0%, 33%   { color: var(--gold); }
+      34%, 66%  { color: var(--cyan); }
+      67%, 100% { color: var(--magenta); }
+    }
+
+    /* ================================================================
+       2. FLAT ASCII TERMINAL FRAME (No bevels, no drop shadows)
+       ================================================================ */
+    .terminal-frame {
+      background: var(--indigo-deep);
+      border: 1px solid var(--cyan);
+      padding: 0;
+    }
+
+    .ascii-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      background: var(--ink);
+      border-bottom: 1px solid var(--cyan);
+      user-select: none;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .ascii-ribbon {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        var(--crimson) 0% 25%,
+        var(--gold) 25% 50%,
+        var(--cyan) 50% 75%,
+        var(--magenta) 75% 100%
+      );
+    }
+
+    .card-body {
+      padding: 24px 22px 26px;
+    }
+
+    /* ================================================================
+       3. HUB / QUEST SELECT
+       ================================================================ */
+    .hero-header {
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed var(--cyan);
+    }
+
+    .eyebrow {
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .eyebrow::before {
+      content: "// ";
+      color: var(--gold);
+    }
+
+    .hero-title {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 9vw, 3.4rem);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .hero-subtitle strong {
+      color: var(--sclera);
+      font-weight: 600;
+    }
+
+    .ascii-rule {
+      margin: 18px 0 14px;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      opacity: 0.7;
+      white-space: nowrap;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .quest-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quest-card {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      padding: 14px 16px;
+      text-align: left;
+      background: transparent;
+      border: 1px solid rgba(244, 245, 251, 0.28);
+      border-left: 4px solid var(--cyan);
+      cursor: pointer;
+      transition: background-color 0.1s ease, border-color 0.1s ease;
+    }
+
+    .quest-card[data-host="adam"] { border-left-color: var(--crimson); }
+    .quest-card[data-host="alex"] { border-left-color: var(--cyan); }
+    .quest-card[data-host="mike"] { border-left-color: var(--magenta); }
+
+    .quest-card:hover,
+    .quest-card:focus-visible {
+      background: rgba(32, 42, 122, 0.72);
+      border-color: var(--gold);
+    }
+
+    .quest-card.is-solved {
+      border-color: rgba(255, 194, 14, 0.65);
+    }
+
+    .quest-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quest-host {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .quest-card[data-host="adam"] .quest-host { color: var(--crimson); }
+    .quest-card[data-host="alex"] .quest-host { color: var(--cyan); }
+    .quest-card[data-host="mike"] .quest-host { color: var(--magenta); }
+
+    .quest-solved-mark {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .quest-solved-mark::before {
+      content: "[* ";
+    }
+
+    .quest-solved-mark::after {
+      content: "]";
+    }
+
+    .quest-card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--sclera);
+      letter-spacing: 0.02em;
+    }
+
+    .quest-card-title::before {
+      content: "> ";
+      color: var(--gold);
+    }
+
+    .quest-card:hover .quest-card-title,
+    .quest-card:focus-visible .quest-card-title {
+      color: var(--gold);
+    }
+
+    .hub-footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(0, 160, 198, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .hub-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .hub-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* ================================================================
+       4. SCROLLING ASCII STORY FEED
+       ================================================================ */
+    .story-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px dashed var(--cyan);
+    }
+
+    .story-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 6vw, 2.2rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .story-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .story-entry {
+      scroll-margin-top: 20px;
+      animation: screenFade 0.14s ease-out both;
+    }
+
+    .story-entry.shake {
+      animation: shakeFail 0.3s ease-in-out;
+    }
+
+    .story-text {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: var(--sclera);
+    }
+
+    .story-text:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Zero-shift typewriter reveal + flat block cursor */
+    .tw-rest {
+      visibility: hidden;
+    }
+
+    .tw-cursor {
+      position: relative;
+      display: inline-block;
+      width: 0;
+      height: 0;
+      vertical-align: baseline;
+    }
+
+    .tw-cursor::after {
+      content: "_";
+      position: absolute;
+      left: 0;
+      bottom: -0.1em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .story-cursor {
+      display: inline-block;
+      width: 0.52em;
+      height: 0.85em;
+      margin-left: 0.25em;
+      vertical-align: -0.1em;
+      background: var(--gold);
+      animation: cursorBlink 0.9s steps(1, end) infinite;
+    }
+
+    .story-chosen-wrap {
+      margin-top: 14px;
+    }
+
+    /* Flat alternating cover-palette choice tags */
+    .story-chosen {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      max-width: 100%;
+      padding: 5px 10px;
+      border: 1px solid currentColor;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .story-chosen-arrow {
+      flex-shrink: 0;
+    }
+
+    .story-chosen[data-color="crimson"] {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: var(--sclera);
+    }
+
+    .story-chosen[data-color="gold"] {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+
+    .story-chosen[data-color="cyan"] {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: var(--ink);
+    }
+
+    .story-chosen[data-color="magenta"] {
+      background: var(--magenta);
+      border-color: var(--magenta);
+      color: var(--sclera);
+    }
+
+    .story-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--sclera);
+      background: transparent;
+      border: 1px solid rgba(244, 245, 251, 0.25);
+      cursor: pointer;
+      transition: background-color 0.08s ease, border-color 0.08s ease, color 0.08s ease;
+    }
+
+    .choice-btn::before {
+      content: ">";
+      flex-shrink: 0;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .choice-btn:hover,
+    .choice-btn:focus-visible {
+      background: var(--indigo);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .choice-btn[data-host="alex"]:hover,
+    .choice-btn[data-host="alex"]:focus-visible {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .choice-btn[data-host="mike"]:hover,
+    .choice-btn[data-host="mike"]:focus-visible {
+      border-color: var(--magenta);
+      color: var(--sclera);
+    }
+
+    .story-ending {
+      padding-top: 20px;
+      border-top: 1px dashed var(--cyan);
+    }
+
+    .story-ending.is-fail { border-top-color: var(--crimson); }
+    .story-ending.is-win  { border-top-color: var(--gold); }
+
+    .story-ending-title {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 6vw, 2.2rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .story-ending-title.fail { color: var(--crimson); }
+    .story-ending-title.win  { color: var(--gold); }
+
+    .story-path-status {
+      margin: 0 0 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .story-ending.is-fail .story-path-status {
+      color: var(--gold);
+    }
+
+    .story-finale {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--gold);
+    }
+
+    .story-finale .story-ending-title.win {
+      animation: winCycle 1.8s steps(1, end) infinite;
+    }
+
+    .story-ending .btn-row {
+      margin-top: 20px;
+    }
+
+    /* ================================================================
+       5. FLAT ASCII BRACKET BUTTONS & FOOTER
+       ================================================================ */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 12px;
+      background: transparent;
+      border: 1px solid currentColor;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.08s ease, color 0.08s ease;
+    }
+
+    .btn::before { content: "[ "; }
+    .btn::after  { content: " ]"; }
+
+    .btn-primary { color: var(--gold); }
+    .btn-primary:hover, .btn-primary:focus-visible {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .btn-danger { color: var(--crimson); }
+    .btn-danger:hover, .btn-danger:focus-visible {
+      background: var(--crimson);
+      color: var(--sclera);
+    }
+
+    .btn-cyan { color: var(--cyan); }
+    .btn-cyan:hover, .btn-cyan:focus-visible {
+      background: var(--cyan);
+      color: var(--ink);
+    }
+
+    .btn-ghost { color: var(--muted); }
+    .btn-ghost:hover, .btn-ghost:focus-visible {
+      background: var(--indigo-bright);
+      border-color: var(--sclera);
+      color: var(--sclera);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 4px 10px;
+    }
+
+    @media (max-width: 520px) {
+      .app-shell {
+        padding: 12px 10px 30px;
+      }
+
+      .card-body {
+        padding: 18px 14px 20px;
+      }
+
+      .quest-card {
+        padding: 12px 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .story-cursor,
+      .story-finale .story-ending-title.win,
+      .screen.active,
+      .story-entry,
+      .story-entry.shake {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ============================================================
+         SCREEN 1: HUB / QUEST SELECT
+         ============================================================ -->
+    <main id="view-hub" class="screen active">
+      <section class="terminal-frame">
+        <div class="ascii-bar" aria-hidden="true">
+          <span>+---[ SAVE BAR ONE ]---</span>
+          <span>---+</span>
+        </div>
+        <div class="ascii-ribbon" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="hero-header">
+            <div class="eyebrow">Choose Your Own Adventure</div>
+            <h1 class="hero-title">Save Bar One</h1>
+            <p class="hero-subtitle">
+              Guide Adam, Alex, and Mike through three mini-quests to keep <strong>Bar One</strong> standing. Read each scenario and pick a choice—wrong moves end in disaster.
+            </p>
+          </div>
+
+          <div class="quest-grid" id="quest-grid">
+            <p style="margin:0; font-size:0.9rem; color:var(--muted);">Loading quests...</p>
+          </div>
+
+          <div class="hub-footer">
+            <span class="hub-hint" id="hub-hint">0 of 3 solved. Finish all 3 hosts to beat the game.</span>
+            <div class="hub-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-reset" style="display:none;">Reset Progress</button>
+              <a href="https://postfun.org" class="btn btn-cyan btn-sm">&lt;- Back to postfun.org</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============================================================
+         SCREEN 2: SCROLLING STORY ADVENTURE
+         ============================================================ -->
+    <section id="view-scene" class="screen">
+      <div class="terminal-frame">
+        <div class="ascii-bar" aria-hidden="true">
+          <span>+---[ ACTIVE LOG ]---</span>
+          <span>---+</span>
+        </div>
+        <div class="ascii-ribbon" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="story-header">
+            <h2 class="story-title" id="story-title">Quest Title</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-scene-hub">&lt;- Hub</button>
+          </div>
+          <div class="story-feed" id="story-feed"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Progress saves automatically in this browser
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         GAME CONFIG — Quick switches for hosting / testing
+         ================================================================ */
+      var GAME_CONFIG = {
+        storageKey: "barone_zone_s5_cyoa_v3"
+      };
+
+      /* ================================================================
+         STORY DATA — All three branching-tree quests:
+           1) Adam: The Kitchen      (10 possible paths)
+           2) Alex: The Bar          (15 possible paths)
+           3) Mike: The Dining Room  (12 possible paths)
+         ================================================================ */
+      var CODE_SLUR_FAIL = {
+        id: "adam_k_code_slur",
+        title: "Code Slur Casualty",
+        text: "Before he can make a decision, the drink gives Adam a heart attack and he dies at the wheel. Guess those plates are never getting back to Bar One."
+      };
+
+      var QUESTS = [
+        /* -------------------- 1. ADAM: THE KITCHEN -------------------- */
+        {
+          id: "adam",
+          host: "Adam",
+          title: "The Kitchen",
+          startNode: "start",
+          nodes: {
+            "start": {
+              prose: "The dishwasher at Bar One is broken after Alex put his plugged-in blender inside, and the dish washer at Bar One is broken after Mike hit him with his car. With only an hour before the restaurant opens, Adam needs something to put the food on.",
+              choices: [
+                { label: "Wash the dishes by hand", next: "A" },
+                { label: "Search for paper plates", next: "B" }
+              ]
+            },
+            "A": {
+              prose: "Good idea! Adam rallies the kitchen staff to wash the dishes by hand. Much like in High School Musical 2, they sing and dance their way through their work (with plenty of auto tune). They're almost done when sous chef Lyle encounters a plate with baked-on moozarell’ that just won’t come off.",
+              choices: [
+                {
+                  label: "Paint it to fool the customers",
+                  fail: {
+                    id: "adam_k_paint_mad",
+                    title: "Paint Mad",
+                    text: "Uh oh! That lead-based paint Mike bought from those longshoremen wasn't such a great deal after all. A customer ate chicken parm off of the plate and went Paint Mad (see DSM-5 p.237), killing their waiter. The headline in the Lynbrook Daily News: “Check please!”"
+                  }
+                },
+                { label: "Hope only 79 people need plates tonight", next: "A-B" }
+              ]
+            },
+            "A-B": {
+              prose: "It worked! The dirty plate went unused until closing. Post-service, the kitchen staff huddles up for the nightly group hug, when Adam feels something poking his leg.",
+              choices: [
+                {
+                  label: "Say “Is that a spoon in your pocket or are you just happy to see me?”",
+                  fail: {
+                    id: "adam_k_spoon_hr",
+                    title: "Workplace Incident",
+                    text: "Come on now. You can't say things like that in the workplace anymore (and yeah, it was a spoon, you pervert)."
+                  }
+                },
+                { label: "Look down", next: "A-B-B" }
+              ]
+            },
+            "A-B-B": {
+              prose: "A mouse! The kitchen staff starts trying to Tom that Jerry (or…no, yeah, that's right), and Adam catches the mouse in his hands.",
+              choices: [
+                {
+                  label: "Snap its neck to establish dominance",
+                  fail: {
+                    id: "adam_k_peta",
+                    title: "Straight to Jail",
+                    text: "Uh oh! Turns out the kitchen staff were all undercover PETA operatives. It's not even a real mouse. Straight to jail."
+                  }
+                },
+                {
+                  label: "Do a [animated rat chef movie that can't be named for legal reasons]",
+                  win: {
+                    id: "adam_k_win_rat",
+                    title: "Quest Complete!",
+                    text: "Good idea! Everything plays out exactly like in [animated rat chef movie that can't be named for legal reasons]. Patton Oswalt even presents Bar One with a tire-based award for culinary excellence."
+                  }
+                }
+              ]
+            },
+            "B": {
+              prose: "Good idea! Adam borrows Mike's blood-stained PT Cruiser and drives to King Cullen. At the intersection of Catalpa and Sunrise Highway, he arrives at the four-way stop at the same time as three other drivers, and everyone's turning left. Under New York State law, what should Adam do?",
+              choices: [
+                { label: "Go first", next: "B-A" },
+                {
+                  label: "Wait for everyone else to go",
+                  fail: {
+                    id: "adam_k_unhinged",
+                    title: "Road Rage",
+                    text: "Responsible choice, but the driver behind Adam didn't think so. Have you ever seen that Russell Crowe movie where he has road rage? Unhinged? From 2020? It's kind of like that."
+                  }
+                }
+              ]
+            },
+            "B-A": {
+              prose: "Luckily, the other drivers are distracted by a Silver Alert that sounds suspiciously like it's describing Mike, and Adam rolls through the intersection with no problem. He arrives at King Cullen and finds a whole array of paper plates to choose from.",
+              choices: [
+                { label: "1x 500-count of Scott Wafer-Thins™", next: "B-A-A" },
+                {
+                  label: "50x 10-count of PlanetLovers recycled bamboo-based ReChewables™",
+                  fail: {
+                    id: "adam_k_planetlovers",
+                    title: "No Mons, No Restaurant",
+                    text: "Mr. Environment! Unfortunately, that sets Adam back nearly $900, and when he gets back to the restaurant, the health inspector is there waiting, hand held out for her customary bribe. No mons means no restaurant."
+                  }
+                }
+              ]
+            },
+            "B-A-A": {
+              prose: "Mr. Fiscal Responsibility! The 500-count only sets Adam back $5, leaving $45 in the budget for a cold drink.",
+              choices: [
+                { label: "Aftertaste Cola (blended stevia and aspartame flavor)", next: "B-A-A-A" },
+                { label: "Hard Mountain F*ck: Code Slur", next: "B-A-A-B" }
+              ]
+            },
+            "B-A-A-B": {
+              prose: "Adam drinks a blueberry Hard Mountain F*ck: Code Slur as he drives back towards Bar One. He reaches the same four-way stop at the intersection of Catalpa and Sunrise Highway at the same time as three other drivers, all turning left. Under New York State law, what should Adam do?",
+              choices: [
+                { label: "Go", fail: CODE_SLUR_FAIL },
+                { label: "Wait", fail: CODE_SLUR_FAIL }
+              ]
+            },
+            "B-A-A-A": {
+              prose: "Nice choice! Back at the restaurant with the plates, Adam and the kitchen staff make a beautiful meal. Just like in a paper plate commercial though, they look upon the hefty 10-layer lasagna they made and doubt whether the plates will hold up.",
+              choices: [
+                {
+                  label: "Serve it anyway",
+                  fail: {
+                    id: "adam_k_lasagna",
+                    title: "McDonald's Style",
+                    text: "Come on now. We've all seen the commercial. The scalding hot lasagna went right through those things, falling right onto the customers’ laps, McDonald's style. Tragic."
+                  }
+                },
+                {
+                  label: "Triple up the plates",
+                  win: {
+                    id: "adam_k_win_plates",
+                    title: "Quest Complete!",
+                    text: "Success! A simple and elegant solution for a successful service."
+                  }
+                }
+              ]
+            }
+          }
+        },
+
+        /* -------------------- 2. ALEX: THE BAR -------------------- */
+        {
+          id: "alex",
+          host: "Alex",
+          title: "The Bar",
+          startNode: "start",
+          nodes: {
+            "start": {
+              prose: "Alex is wiping a glass with a rag as a depressed, heavily bearded man sidles up to the bar. He orders a triple whiskey, neat.",
+              choices: [
+                { label: "Ask about his day", next: "A" },
+                { label: "Serve him without comment", next: "B" }
+              ]
+            },
+            "A": {
+              prose: "The man, Kris, tells Alex that his wife is thinking of leaving him and he doesn't know what to do. He told her he had a fling with a co-worker. Kris asks Alex what he would do.",
+              choices: [
+                { label: "Tell him to apologize to his wife and beg for forgiveness", next: "A-A" },
+                { label: "Ask about the co-worker", next: "A-B" }
+              ]
+            },
+            "A-A": {
+              prose: "Kris says he's too nervous to do it – if he says the wrong thing, his marriage is over. Can Alex call her for him, pretending to be Kris?",
+              choices: [
+                { label: "Sure, why not", next: "A-A-A" },
+                {
+                  label: "That doesn't make a ton of sense",
+                  fail: {
+                    id: "alex_bar_crack_noggin",
+                    title: "Cracked Noggin",
+                    text: "Kris grabs Alex by the collar, pulling him over the bar to plead with him to help. As he does, he falls backwards off the barstool, cracking his noggin. That's going to be hard to get out of the carpet."
+                  }
+                }
+              ]
+            },
+            "A-B": {
+              prose: "Kris describes her: not too tall, wears a lot of green, pointy ears. They got together after a late night in the workshop. Kris has been having her make him very different toys lately, if Alex knows what he means.",
+              choices: [
+                {
+                  label: "Ask the natural follow-up question",
+                  fail: {
+                    id: "alex_bar_vomit",
+                    title: "Bar Vomit",
+                    text: "Alex asks Kris what kind of toys. When Kris tells him what they are and where they go, Alex involuntarily vomits all over the bar. The customers storm out in disgust, ruining what could have been a very lucrative night for Bar One."
+                  }
+                },
+                { label: "Serve a different customer", next: "B" }
+              ]
+            },
+            "A-A-A": {
+              prose: "Alex calls Kris’s wife and, adopting Kris’s deep, booming voice, apologizes. The old ball and chain breaks down in tears and say she'll forgive him, but only if Kris promises to quit his job and move the two of them to Florida. Alex studies Kris’s white beard, red jacket, and obesity. He realizes that the fate of Christmas rests in his hands.",
+              choices: [
+                { label: "Agree to her terms", next: "A-A-A-A" },
+                {
+                  label: "Ruin Santa's marriage",
+                  fail: {
+                    id: "alex_bar_nasal_blood",
+                    title: "Mamma Mia",
+                    text: "Alex has saved Christmas! But at what cost? Kris, enraged by Alex screwing him over, punches him in the nose and storms out. Alex drips nasal blood into the drinks, disgusting the customers and causing them to leave in droves. Mamma mia."
+                  }
+                }
+              ]
+            },
+            "A-A-A-A": {
+              prose: "By saving Kris’s marriage, Alex realizes that children around the world will go without presents this Christmas. While delivering the good news about his wife, Alex subtly checks in with Kris about whether the rules established in the Santa Clause series of films are accurate. They are.",
+              choices: [
+                {
+                  label: "Kill him",
+                  win: {
+                    id: "alex_bar_win_santa",
+                    title: "Quest Complete!",
+                    text: "Alex taps another customer on the shoulder, whispering in his ear that Kris “is Al-Qaeda.” In a patriotic rage, the customer smashes their beer bottle, leaps off their barstool, and stabs Kris to death. By the rules established in the Santa Clause series of films, this customer becomes the new Santa, thereby saving Christmas."
+                  }
+                },
+                {
+                  label: "Ruin Christmas",
+                  fail: {
+                    id: "alex_bar_ruin_christmas",
+                    title: "Christmas Is Ruined",
+                    text: "Christmas is ruined! The cost of Santa Claus’s magical gifts of speed, flight, and immortality may be great, but the chains that keep him bound to his vocation bring joy to millions of children. By moving to Florida to save his marriage, he abdicates his divine responsibility and casts an eternal pall on the Christmas season."
+                  }
+                }
+              ]
+            },
+            "B": {
+              prose: "Another customer gets Alex’s attention – a 21 year old young man buying his first drink. He asks Alex for a recommendation.",
+              choices: [
+                { label: "Bar One's famous Ray & Coke", next: "B-A" },
+                {
+                  label: "Pure ethyl alcohol",
+                  fail: {
+                    id: "alex_bar_ethyl",
+                    title: "Ruined Barstool",
+                    text: "The big bottle of ethyl alcohol from CVS eats right through him, ruining the barstool."
+                  }
+                }
+              ]
+            },
+            "B-A": {
+              prose: "Alex pours him a Ray & Coke, which is cola and water, on the house. The young man asks Alex if there are any single ladies in Bar One tonight.",
+              choices: [
+                { label: "Tell him to come back on Ladies’ Night", next: "B-A-A" },
+                {
+                  label: "Help him sign up for Slyngles",
+                  fail: {
+                    id: "alex_bar_slyngles",
+                    title: "The Slyngles Swlyngdler",
+                    text: "Slyngles, the Lynbrook-only dating app, lacks a lot of the safeguards that more reputable dating apps have. The young man ends up conning several women into sending him money, leading to a streaming documentary about him called the Slyngles Swlyngdler. It's all Alex’s fault."
+                  }
+                }
+              ]
+            },
+            "B-A-A": {
+              prose: "He does. Ladies’ Night, which happens once a year on Christmas Eve, is popping off. Alex is putting on a show, flipping bottles and serving lady after lady, like Tom Cruise in that movie. The young man is back, and Alex spots him flirting with Leslie, the wife of the chief of police.",
+              choices: [
+                {
+                  label: "Warn the young man",
+                  fail: {
+                    id: "alex_bar_nonnas",
+                    title: "Priceless Headshots Ruined",
+                    text: "Whoops! The chief walks in, sees his wife flirting with the young man, and flies into a rage, shooting up the place. Some of the bullets fly through the ceiling, which is the floor of the apartment shared by Mike’s four nonnas. Their priceless signed headshots of the four previous popes and JFK are ruined."
+                  }
+                },
+                { label: "Let him cuck the chief", next: "B-A-A-B" }
+              ]
+            },
+            "B-A-A-B": {
+              prose: "ACAB. Alex nods approvingly as the couple slink off to the bathroom. The chief of police walks in and pushes his way to the bar. He asks Alex if he's seen Leslie, flashing his badge menacingly.",
+              choices: [
+                {
+                  label: "Tell him where she is",
+                  fail: {
+                    id: "alex_bar_purges",
+                    title: "Several The Purges",
+                    text: "Alex reveals that she went into the bathroom with the young lothario. The chief flies into a rage, shooting up the place. The chief declares Bar One to be a free zone where all crime is legal, leading to several The Purges."
+                  }
+                },
+                {
+                  label: "Perform a barman's arrest",
+                  win: {
+                    id: "alex_bar_win_barlaw",
+                    title: "Quest Complete!",
+                    text: "Threat neutralized. Alex invokes bar law to arrest the chief for threatening his customers. The chief is sent to Rikers, and Bar One receives an outpouring of public support."
+                  }
+                }
+              ]
+            }
+          }
+        },
+
+        /* -------------------- 3. MIKE: THE DINING ROOM -------------------- */
+        {
+          id: "mike",
+          host: "Mike",
+          title: "The Dining Room",
+          startNode: "start",
+          nodes: {
+            "start": {
+              prose: "Mike encounters a very wealthy, very influential, very difficult customer during dinner service at Bar One. After two waiters are driven to quit, Mike has to take over.",
+              choices: [
+                { label: "Kill them with kindness", next: "A" },
+                { label: "Kick them out", next: "B" }
+              ]
+            },
+            "A": {
+              prose: "Mike compliments the customer, Mrs. Guggenheim (no relation), the elderly owner of Lynbrook’s ritziest real estate firm, on her brooch. Her imperious demeanor softens and she smiles at him. Her wealthy, important friends nod approvingly.",
+              choices: [
+                { label: "Comp the table a free round of drinks", next: "A-A" },
+                {
+                  label: "Ask her to apologize",
+                  fail: {
+                    id: "mike_dr_flip_table",
+                    title: "Crushed Ribs",
+                    text: "How dare you. With surprising strength, Mrs. Guggenheim flips the table directly into Mike's torso, crushing all but one of his ribs (the one he had taken out years ago)."
+                  }
+                }
+              ]
+            },
+            "A-A": {
+              prose: "Mike brings the platter of drinks and, as if he's being judged by Kenan Thompson, Jeff Foxworthy, and Chrissy Teigen in 2019, he brings the funny too. He works the table like a pro. When he brings the food, Mrs. Guggenheim asks Mike to sit on her lap.",
+              choices: [
+                { label: "Decline, offended", next: "A-A-A" },
+                { label: "Politely decline", next: "A-A-A" }
+              ]
+            },
+            "A-A-A": {
+              prose: "Mrs. Guggenheim insists, calling Mike a tease. She holds up a dollar bill between her fingers. Mike has no choice. She twirls some spaghetti on her fork and steers it towards Mike. “Here comes the airplane.”",
+              choices: [
+                { label: "Let it happen", next: "A-A-A-A" },
+                {
+                  label: "Make it stop",
+                  fail: {
+                    id: "mike_dr_sink_drown",
+                    title: "Into the Sink",
+                    text: "Don't draw the line there! Mike's bar for debasement is in the basement (ha!). Rejecting the airplane makes Mrs. Guggenheim livid. Her driver comes in, grabs Mike by the scruff of the neck, and drowns him in the kitchen sink."
+                  }
+                }
+              ]
+            },
+            "A-A-A-A": {
+              prose: "Naturally, this escalates. Over the next several nights, Mrs. Guggenheim returns to Bar One to see Mike. Her wealthy friends come too, and all of Lynbrook high society soon gets word that Bar One is the place to be. But Mike finds himself in a torrid affair (if you call being fed like a baby by a real estate tycoon an affair).",
+              choices: [
+                {
+                  label: "Call it off, restaurant be damned",
+                  win: {
+                    id: "mike_dr_win_boundaries",
+                    title: "Quest Complete!",
+                    text: "When Mike stands up to Mrs. Guggenheim, she respects his principles, cojones, and chutzpah, just like in the movies. She promises not to badmouth Bar One to her society friends, and Mike finds her another waiter to feed. Success!"
+                  }
+                },
+                {
+                  label: "Trade dignity for success",
+                  fail: {
+                    id: "mike_dr_bored",
+                    title: "Onto the Next Waiter",
+                    text: "Mrs. Guggenheim quickly gets bored of Mike's willingness to be debased. She takes her society friends (and their business) around to Lynbrook’s other restaurants, looking for exciting new waiters to feed."
+                  }
+                }
+              ]
+            },
+            "B": {
+              prose: "A bold move. Mike's cojones grew three sizes that day as he kicked the troublesome customer into the street. Online, however, a flood of complaints about the “old busboy” at Bar One start to pop up. Mike deduces that they're talking about him.",
+              choices: [
+                {
+                  label: "Reply to the posts",
+                  fail: {
+                    id: "mike_dr_cancelled_tweets",
+                    title: "Cancelled",
+                    text: "The last thing Mike needs is to draw attention to himself online. It takes social media users no time at all to dig up his old tweets, including the ones that would make even Ken Bone bashful. Mike is cancelled and has to move in with Anthony Weiner."
+                  }
+                },
+                { label: "Hire a crisis PR firm", next: "B-B" }
+              ]
+            },
+            "B-B": {
+              prose: "Mike hires Synchronicity PR to rehab his image. They suggest he does something for the community.",
+              choices: [
+                { label: "Clean the Lyn Brook", next: "B-B-A" },
+                {
+                  label: "Mentor at-risk youth",
+                  fail: {
+                    id: "mike_dr_youth_traffic",
+                    title: "Into Traffic",
+                    text: "After being rejected by Big Brothers, Mike tries to mentor some young men he finds standing outside of King Cullen. Unfortunately, they correctly identify him as threatening and, in an inspiring scene of young people working together, push him into traffic."
+                  }
+                }
+              ]
+            },
+            "B-B-A": {
+              prose: "Mike invites the local press to watch him wade into the Lyn Brook and fish out trash. After a few hours, the town’s namesake stream has almost no broken Welcome to Mooseport DVDs in it for the first time in 20 years. Mike stands triumphantly on the banks, surveying his works (like G-d).",
+              choices: [
+                {
+                  label: "Make comments to the press about current events",
+                  fail: {
+                    id: "mike_dr_cancelled_press",
+                    title: "Cancelled",
+                    text: "This was obviously the wrong choice. Mike is cancelled and has to move in with Anthony Weiner."
+                  }
+                },
+                { label: "Thank everyone for coming out", next: "B-B-A-B" }
+              ]
+            },
+            "B-B-A-B": {
+              prose: "Mike thanks the press for coming, reveals 10 Dunk This Donut boxes, and hands out t-shirts that say “I watched Mike clean up the Lyn Brook and all I got was this emergency toilet paper substitute.” His reputation restored, he returns to the restaurant. That night the difficult customer, Mrs. Guggenheim, returns.",
+              choices: [
+                {
+                  label: "Mend fences",
+                  fail: {
+                    id: "mike_dr_failed_test",
+                    title: "Failed Her Test",
+                    text: "Mike attempts to apologize for the hard feelings, only for Mrs. Guggenheim to laugh in his face and berate him for his lack of principles, cojones, and chutzpah. He’s failed her test and he looks the fool."
+                  }
+                },
+                {
+                  label: "Kick her out",
+                  win: {
+                    id: "mike_dr_win_kick",
+                    title: "Quest Complete!",
+                    text: "By sticking to his guns and refusing to serve her, Mike earns Mrs. Guggenheim's respect. She recommends Bar One to all of her high society friends. Rich people are weird."
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ];
+
+      /* ================================================================
+         PATH COUNTING (computed directly from QUESTS)
+         ================================================================ */
+      var questPaths = {};
+
+      function buildQuestPathMap(quest) {
+        var map = {};
+        var total = 0;
+
+        if (quest.nodes) {
+          var walk = function (nodeId, keyPrefix, stack) {
+            if (stack[nodeId]) return;
+            var node = quest.nodes[nodeId];
+            if (!node || !node.choices) return;
+
+            stack[nodeId] = true;
+            for (var i = 0; i < node.choices.length; i++) {
+              var choice = node.choices[i];
+              var pathKey = keyPrefix ? (keyPrefix + "-" + i) : String(i);
+              if (choice.fail || choice.win) {
+                total++;
+                map[pathKey] = total;
+              } else if (choice.next && quest.nodes[choice.next]) {
+                walk(choice.next, pathKey, stack);
+              }
+            }
+            delete stack[nodeId];
+          };
+          walk(quest.startNode || "start", "", {});
+        } else if (quest.steps) {
+          for (var s = 0; s < quest.steps.length; s++) {
+            var step = quest.steps[s];
+            for (var c = 0; c < step.choices.length; c++) {
+              var ch = step.choices[c];
+              if (!ch.correct || s === quest.steps.length - 1) {
+                total++;
+                map[s + "-" + c] = total;
+              }
+            }
+          }
+        }
+
+        return { map: map, total: total };
+      }
+
+      function buildAllQuestPaths() {
+        questPaths = {};
+        for (var i = 0; i < QUESTS.length; i++) {
+          var q = QUESTS[i];
+          questPaths[q.id] = buildQuestPathMap(q);
+        }
+      }
+
+      function getPathLabel(kind, quest, pathKey) {
+        var info = questPaths[quest.id];
+        if (!info || !info.total || !pathKey) return "";
+        var pathNum = info.map[pathKey];
+        if (!pathNum) return "";
+        var status = kind === "fail" ? "Failed" : "Solved";
+        return status + " - Ending #" + pathNum + "/" + info.total;
+      }
+
+      /* ================================================================
+         STATE & HELPERS
+         ================================================================ */
+      var CHOICE_BADGE_COLORS = ["crimson", "gold", "cyan", "magenta"];
+
+      var state = {
+        solved: {},
+        activeQuestId: null,
+        activeNodeId: "start",
+        activeStepIndex: 0,
+        choicePath: [],
+        choiceCount: 0,
+        ended: false,
+        resetArmed: false
+      };
+
+      var resetTimer = null;
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function getQuest(id) {
+        for (var i = 0; i < QUESTS.length; i++) {
+          if (QUESTS[i].id === id) return QUESTS[i];
+        }
+        return null;
+      }
+
+      function countSolved() {
+        var total = 0;
+        for (var i = 0; i < QUESTS.length; i++) {
+          if (state.solved[QUESTS[i].id]) total++;
+        }
+        return total;
+      }
+
+      function getNextUnsolvedQuestId(currentId) {
+        var startIdx = 0;
+        for (var i = 0; i < QUESTS.length; i++) {
+          if (QUESTS[i].id === currentId) {
+            startIdx = i;
+            break;
+          }
+        }
+        for (var offset = 1; offset < QUESTS.length; offset++) {
+          var candidate = QUESTS[(startIdx + offset) % QUESTS.length];
+          if (!state.solved[candidate.id]) return candidate.id;
+        }
+        return null;
+      }
+
+      function showScreen(screenId) {
+        var screens = document.querySelectorAll(".screen");
+        for (var i = 0; i < screens.length; i++) {
+          screens[i].classList.remove("active");
+        }
+        var target = byId(screenId);
+        if (target) target.classList.add("active");
+        try {
+          window.scrollTo(0, 0);
+        } catch (err) {
+          /* Ignore scroll failures in restricted frames */
+        }
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(GAME_CONFIG.storageKey);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.solved && typeof parsed.solved === "object") {
+            var clean = {};
+            for (var i = 0; i < QUESTS.length; i++) {
+              var qid = QUESTS[i].id;
+              if (parsed.solved[qid]) clean[qid] = true;
+            }
+            state.solved = clean;
+          }
+        } catch (err) {
+          /* Ignore storage errors inside strict iframes or private mode */
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(GAME_CONFIG.storageKey, JSON.stringify({
+            solved: state.solved
+          }));
+        } catch (err) {
+          /* Fail silently if storage is blocked */
+        }
+      }
+
+      /* ================================================================
+         HUB RENDER
+         ================================================================ */
+      function renderHub() {
+        var grid = byId("quest-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        for (var i = 0; i < QUESTS.length; i++) {
+          (function (quest) {
+            var isSolved = Boolean(state.solved[quest.id]);
+            var card = document.createElement("button");
+            card.type = "button";
+            card.className = "quest-card" + (isSolved ? " is-solved" : "");
+            card.setAttribute("data-host", quest.id);
+
+            var top = document.createElement("div");
+            top.className = "quest-card-top";
+
+            var hostEl = document.createElement("span");
+            hostEl.className = "quest-host";
+            hostEl.textContent = quest.host;
+            top.appendChild(hostEl);
+
+            if (isSolved) {
+              var mark = document.createElement("span");
+              mark.className = "quest-solved-mark";
+              mark.textContent = "SOLVED";
+              top.appendChild(mark);
+            }
+
+            var titleEl = document.createElement("div");
+            titleEl.className = "quest-card-title";
+            titleEl.textContent = quest.title;
+
+            card.appendChild(top);
+            card.appendChild(titleEl);
+
+            card.addEventListener("click", function () {
+              startQuest(quest.id);
+            });
+
+            grid.appendChild(card);
+          })(QUESTS[i]);
+        }
+
+        var solvedCount = countSolved();
+        var hint = byId("hub-hint");
+        if (hint) {
+          if (solvedCount === QUESTS.length) {
+            hint.textContent = solvedCount + " of " + QUESTS.length + " solved. Bar One stands!";
+          } else {
+            hint.textContent = solvedCount + " of " + QUESTS.length + " solved. Finish all 3 hosts to beat the game.";
+          }
+        }
+
+        var resetBtn = byId("btn-reset");
+        if (resetBtn) {
+          resetBtn.style.display = solvedCount > 0 ? "inline-flex" : "none";
+        }
+      }
+
+      /* ================================================================
+         GAMEPLAY: SCROLLING STORY FEED
+         ================================================================ */
+      function getCurrentScene(quest) {
+        if (quest.nodes) return quest.nodes[state.activeNodeId] || null;
+        return quest.steps[state.activeStepIndex] || null;
+      }
+
+      function scrollToElement(el) {
+        if (!el) return;
+        var doScroll = function () {
+          try {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          } catch (err) {
+            try { el.scrollIntoView(true); } catch (ignore) {}
+          }
+        };
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(doScroll);
+        } else {
+          doScroll();
+        }
+      }
+
+      function addParagraph(parent, text, className) {
+        if (!text) return null;
+        var p = document.createElement("p");
+        p.className = className || "story-text";
+        p.textContent = text;
+        parent.appendChild(p);
+        return p;
+      }
+
+      /* ================================================================
+         TYPEWRITER EFFECT (Zero layout shift, skippable)
+         ================================================================ */
+      var typeTimer = null;
+      var finishTyping = null;
+
+      function prefersReducedMotion() {
+        try {
+          return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function clearIdleCursors() {
+        var old = document.querySelectorAll(".story-cursor");
+        for (var i = 0; i < old.length; i++) {
+          if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
+        }
+      }
+
+      function attachIdleCursor(el) {
+        if (!el) return;
+        clearIdleCursors();
+        var cur = document.createElement("span");
+        cur.className = "story-cursor";
+        cur.setAttribute("aria-hidden", "true");
+        el.appendChild(cur);
+      }
+
+      function stopTyping(flush) {
+        if (typeTimer) {
+          window.clearInterval(typeTimer);
+          typeTimer = null;
+        }
+        var fn = finishTyping;
+        finishTyping = null;
+        if (flush && typeof fn === "function") {
+          fn();
+        }
+      }
+
+      function runTypewriter(elements, showIdleCursor) {
+        stopTyping(true);
+        clearIdleCursors();
+
+        var items = [];
+        for (var i = 0; i < elements.length; i++) {
+          if (elements[i] && elements[i].textContent) {
+            items.push({ el: elements[i], text: elements[i].textContent });
+          }
+        }
+        if (!items.length) return;
+
+        if (prefersReducedMotion()) {
+          if (showIdleCursor) attachIdleCursor(items[items.length - 1].el);
+          return;
+        }
+
+        for (var j = 0; j < items.length; j++) {
+          var item = items[j];
+          item.shown = document.createElement("span");
+          item.shown.className = "tw-shown";
+          item.shown.setAttribute("aria-hidden", "true");
+
+          item.cursor = document.createElement("span");
+          item.cursor.className = "tw-cursor";
+          item.cursor.setAttribute("aria-hidden", "true");
+
+          item.rest = document.createElement("span");
+          item.rest.className = "tw-rest";
+          item.rest.setAttribute("aria-hidden", "true");
+          item.rest.textContent = item.text;
+
+          item.el.setAttribute("aria-label", item.text);
+          item.el.textContent = "";
+          item.el.appendChild(item.shown);
+          if (j === 0) item.el.appendChild(item.cursor);
+          item.el.appendChild(item.rest);
+        }
+
+        var itemIdx = 0;
+        var charIdx = 0;
+        var finished = false;
+        var charsPerTick = 5;
+
+        finishTyping = function () {
+          if (finished) return;
+          finished = true;
+          for (var k = 0; k < items.length; k++) {
+            items[k].el.removeAttribute("aria-label");
+            items[k].el.textContent = items[k].text;
+          }
+          if (showIdleCursor) {
+            attachIdleCursor(items[items.length - 1].el);
+          }
+        };
+
+        typeTimer = window.setInterval(function () {
+          var cur = items[itemIdx];
+          if (!cur) {
+            stopTyping(true);
+            return;
+          }
+
+          charIdx = Math.min(cur.text.length, charIdx + charsPerTick);
+          cur.shown.textContent = cur.text.slice(0, charIdx);
+          cur.rest.textContent = cur.text.slice(charIdx);
+
+          if (charIdx >= cur.text.length) {
+            itemIdx++;
+            charIdx = 0;
+            if (itemIdx < items.length) {
+              if (cur.cursor.parentNode) cur.cursor.parentNode.removeChild(cur.cursor);
+              var next = items[itemIdx];
+              next.el.insertBefore(cur.cursor, next.rest);
+            } else {
+              stopTyping(true);
+            }
+          }
+        }, 16);
+      }
+
+      function startQuest(questId) {
+        stopTyping(false);
+        var quest = getQuest(questId);
+        if (!quest) return;
+        state.activeQuestId = quest.id;
+        state.activeNodeId = quest.startNode || "start";
+        state.activeStepIndex = 0;
+        state.choicePath = [];
+        state.choiceCount = 0;
+        state.ended = false;
+
+        byId("story-title").textContent = quest.title;
+        byId("story-feed").innerHTML = "";
+        appendScene(quest, "", false);
+        showScreen("view-scene");
+      }
+
+      function appendScene(quest, feedback, shouldScroll) {
+        var scene = getCurrentScene(quest);
+        if (!scene) {
+          goHub();
+          return;
+        }
+
+        var feed = byId("story-feed");
+        var entry = document.createElement("div");
+        entry.className = "story-entry";
+
+        var proseEls = [];
+        if (feedback) {
+          var fbEl = addParagraph(entry, feedback);
+          if (fbEl) proseEls.push(fbEl);
+        }
+        var sceneEl = addParagraph(entry, scene.prose);
+        if (sceneEl) proseEls.push(sceneEl);
+
+        var choicesWrap = document.createElement("div");
+        choicesWrap.className = "story-choices";
+        choicesWrap.id = "active-choices";
+
+        for (var c = 0; c < scene.choices.length; c++) {
+          (function (choice, choiceIdx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn";
+            btn.setAttribute("data-host", quest.id);
+            btn.textContent = choice.label;
+            btn.addEventListener("click", function () {
+              handleChoice(choice, choicesWrap, choiceIdx);
+            });
+            choicesWrap.appendChild(btn);
+          })(scene.choices[c], c);
+        }
+
+        entry.appendChild(choicesWrap);
+        feed.appendChild(entry);
+        runTypewriter(proseEls, true);
+
+        if (shouldScroll) {
+          scrollToElement(entry);
+        }
+      }
+
+      function lockChoice(choicesWrap, label) {
+        if (!choicesWrap || !choicesWrap.parentNode) return;
+        var colorKey = CHOICE_BADGE_COLORS[state.choiceCount % CHOICE_BADGE_COLORS.length];
+        state.choiceCount++;
+
+        var wrap = document.createElement("div");
+        wrap.className = "story-chosen-wrap";
+
+        var chosen = document.createElement("span");
+        chosen.className = "story-chosen";
+        chosen.setAttribute("data-color", colorKey);
+
+        var arrow = document.createElement("span");
+        arrow.className = "story-chosen-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = ">";
+
+        var text = document.createElement("span");
+        text.textContent = label;
+
+        chosen.appendChild(arrow);
+        chosen.appendChild(document.createTextNode(" "));
+        chosen.appendChild(text);
+        wrap.appendChild(chosen);
+
+        choicesWrap.parentNode.replaceChild(wrap, choicesWrap);
+      }
+
+      function handleChoice(choice, choicesWrap, choiceIndex) {
+        var quest = getQuest(state.activeQuestId);
+        if (!quest || !choice || state.ended) return;
+        if (choicesWrap && choicesWrap.getAttribute("data-locked") === "true") return;
+        if (choicesWrap) choicesWrap.setAttribute("data-locked", "true");
+        stopTyping(true);
+
+        if (typeof choiceIndex === "number") {
+          state.choicePath.push(choiceIndex);
+        }
+        var pathKey = quest.nodes
+          ? state.choicePath.join("-")
+          : (state.activeStepIndex + "-" + choiceIndex);
+
+        lockChoice(choicesWrap, choice.label);
+
+        if (quest.nodes) {
+          if (choice.fail) {
+            appendOutcome("fail", quest, choice.fail, pathKey);
+            return;
+          }
+
+          if (choice.win) {
+            state.solved[quest.id] = true;
+            saveState();
+            appendOutcome("win", quest, choice.win, pathKey);
+            return;
+          }
+
+          if (choice.next && quest.nodes[choice.next]) {
+            state.activeNodeId = choice.next;
+            appendScene(quest, choice.feedback || "", true);
+          }
+          return;
+        }
+
+        if (!choice.correct) {
+          appendOutcome("fail", quest, choice.fail, pathKey);
+          return;
+        }
+
+        var nextIndex = state.activeStepIndex + 1;
+        if (nextIndex < quest.steps.length) {
+          state.activeStepIndex = nextIndex;
+          appendScene(quest, choice.feedback || "", true);
+        } else {
+          state.solved[quest.id] = true;
+          saveState();
+          appendOutcome("win", quest, quest.win, pathKey);
+        }
+      }
+
+      function appendOutcome(kind, quest, data, pathKey) {
+        state.ended = true;
+
+        var feed = byId("story-feed");
+        var entry = document.createElement("div");
+        entry.className = "story-entry story-ending is-" + kind;
+
+        var heading = document.createElement("h3");
+        heading.className = "story-ending-title " + kind;
+        heading.textContent = kind === "fail"
+          ? ("Game Over — " + data.title)
+          : data.title;
+        entry.appendChild(heading);
+
+        var pathLabel = getPathLabel(kind, quest, pathKey);
+        if (pathLabel) {
+          addParagraph(entry, pathLabel, "story-path-status");
+        }
+
+        var outcomeEls = [];
+        if (data.text) {
+          var tEl = addParagraph(entry, data.text);
+          if (tEl) outcomeEls.push(tEl);
+        } else {
+          var lEl = addParagraph(entry, data.lead);
+          var rEl = addParagraph(entry, data.restaurant);
+          var pEl = addParagraph(entry, data.podcast);
+          if (lEl) outcomeEls.push(lEl);
+          if (rEl) outcomeEls.push(rEl);
+          if (pEl) outcomeEls.push(pEl);
+        }
+
+        var actions = document.createElement("div");
+        actions.className = "btn-row";
+
+        if (kind === "fail") {
+          entry.classList.add("shake");
+
+          var retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.className = "btn btn-danger";
+          retryBtn.textContent = "Retry";
+          retryBtn.addEventListener("click", function () {
+            startQuest(quest.id);
+          });
+
+          var hubBtn = document.createElement("button");
+          hubBtn.type = "button";
+          hubBtn.className = "btn btn-ghost";
+          hubBtn.textContent = "<- Hub";
+          hubBtn.addEventListener("click", goHub);
+
+          actions.appendChild(retryBtn);
+          actions.appendChild(hubBtn);
+        } else {
+          var solvedCount = countSolved();
+
+          if (solvedCount === QUESTS.length) {
+            var finale = document.createElement("div");
+            finale.className = "story-finale";
+
+            var finaleTitle = document.createElement("h3");
+            finaleTitle.className = "story-ending-title win";
+            finaleTitle.textContent = "Success!";
+            finale.appendChild(finaleTitle);
+
+            var fEl = addParagraph(
+              finale,
+              "Bar One is still standing. Play again to find all of the possible endings."
+            );
+            if (fEl) outcomeEls.push(fEl);
+
+            entry.appendChild(finale);
+
+            var replayAllBtn = document.createElement("button");
+            replayAllBtn.type = "button";
+            replayAllBtn.className = "btn btn-cyan";
+            replayAllBtn.textContent = "Replay All 3";
+            replayAllBtn.addEventListener("click", replayAll);
+            actions.appendChild(replayAllBtn);
+          } else {
+            var nextId = getNextUnsolvedQuestId(quest.id);
+            if (nextId) {
+              var nextQuest = getQuest(nextId);
+              var nextBtn = document.createElement("button");
+              nextBtn.type = "button";
+              nextBtn.className = "btn btn-primary";
+              nextBtn.textContent = "Next: " + nextQuest.host + "'s Quest ->";
+              nextBtn.addEventListener("click", function () {
+                startQuest(nextId);
+              });
+              actions.appendChild(nextBtn);
+            }
+
+            if (quest.nodes) {
+              var replayQuestBtn = document.createElement("button");
+              replayQuestBtn.type = "button";
+              replayQuestBtn.className = "btn btn-cyan";
+              replayQuestBtn.textContent = "Replay " + quest.title;
+              replayQuestBtn.addEventListener("click", function () {
+                startQuest(quest.id);
+              });
+              actions.appendChild(replayQuestBtn);
+            }
+          }
+
+          var backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.className = "btn btn-ghost";
+          backBtn.textContent = "<- Hub";
+          backBtn.addEventListener("click", goHub);
+          actions.appendChild(backBtn);
+        }
+
+        entry.appendChild(actions);
+        feed.appendChild(entry);
+        runTypewriter(outcomeEls, false);
+        scrollToElement(entry);
+      }
+
+      function goHub() {
+        stopTyping(false);
+        renderHub();
+        showScreen("view-hub");
+      }
+
+      function replayAll() {
+        window.clearTimeout(resetTimer);
+        state.resetArmed = false;
+        state.solved = {};
+        saveState();
+        goHub();
+      }
+
+      function handleResetClick() {
+        var btn = byId("btn-reset");
+        if (!btn) return;
+        if (!state.resetArmed) {
+          state.resetArmed = true;
+          btn.textContent = "Tap again to reset";
+          btn.classList.remove("btn-ghost");
+          btn.classList.add("btn-danger");
+          window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(function () {
+            state.resetArmed = false;
+            btn.textContent = "Reset Progress";
+            btn.classList.remove("btn-danger");
+            btn.classList.add("btn-ghost");
+          }, 3000);
+          return;
+        }
+        window.clearTimeout(resetTimer);
+        state.resetArmed = false;
+        state.solved = {};
+        btn.textContent = "Reset Progress";
+        btn.classList.remove("btn-danger");
+        btn.classList.add("btn-ghost");
+        saveState();
+        renderHub();
+      }
+
+      /* ================================================================
+         EVENT BINDING & KEYBOARD SHORTCUTS
+         ================================================================ */
+      function bindEvents() {
+        var sceneHubBtn = byId("btn-scene-hub");
+        if (sceneHubBtn) sceneHubBtn.addEventListener("click", goHub);
+
+        var resetBtn = byId("btn-reset");
+        if (resetBtn) resetBtn.addEventListener("click", handleResetClick);
+
+        var viewScene = byId("view-scene");
+        if (viewScene) {
+          viewScene.addEventListener("click", function (e) {
+            if (!typeTimer) return;
+            var tgt = e.target;
+            if (tgt && tgt.closest && tgt.closest("button")) return;
+            stopTyping(true);
+          });
+        }
+
+        document.addEventListener("keydown", function (e) {
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          var sceneEl = byId("view-scene");
+          var sceneActive = sceneEl && sceneEl.classList.contains("active");
+          if (!sceneActive) return;
+
+          var key = String(e.key || "").toLowerCase();
+
+          if (key === "escape") {
+            e.preventDefault();
+            goHub();
+            return;
+          }
+
+          if (typeTimer && (key === " " || key === "enter")) {
+            var focusedBtn = document.activeElement && document.activeElement.tagName === "BUTTON";
+            if (!focusedBtn) {
+              e.preventDefault();
+              stopTyping(true);
+              return;
+            }
+          }
+
+          if (state.ended) return;
+          var activeWrap = byId("active-choices");
+          if (!activeWrap) return;
+
+          if (key === "arrowdown" || key === "arrowup") {
+            var btns = activeWrap.querySelectorAll(".choice-btn");
+            if (!btns.length) return;
+            e.preventDefault();
+            var current = -1;
+            for (var i = 0; i < btns.length; i++) {
+              if (btns[i] === document.activeElement) {
+                current = i;
+                break;
+              }
+            }
+            var nextIdx = key === "arrowdown"
+              ? (current + 1) % btns.length
+              : (current <= 0 ? btns.length - 1 : current - 1);
+            btns[nextIdx].focus();
+            return;
+          }
+
+          var idx = -1;
+          if (key === "1" || key === "a") idx = 0;
+          else if (key === "2" || key === "b") idx = 1;
+          else if (key === "3" || key === "c") idx = 2;
+          if (idx === -1) return;
+
+          var quest = getQuest(state.activeQuestId);
+          if (!quest) return;
+          var scene = getCurrentScene(quest);
+          if (scene && scene.choices[idx]) {
+            e.preventDefault();
+            handleChoice(scene.choices[idx], activeWrap, idx);
+          }
+        });
+      }
+
+      /* ================================================================
+         INIT (DEFENSIVE BOOTSTRAP)
+         ================================================================ */
+      var booted = false;
+
+      function init() {
+        if (booted) return;
+        booted = true;
+        try { buildAllQuestPaths(); } catch (err) { /* keep hub bootable */ }
+        try { loadState(); } catch (err) { /* ignore storage issues */ }
+        try { bindEvents(); } catch (err) { /* ignore binding issues */ }
+
+        try {
+          renderHub();
+        } catch (err) {
+          var grid = byId("quest-grid");
+          if (grid) {
+            grid.textContent = "Could not start the game: " + (err && err.message ? err.message : "unknown error");
+          }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+      window.addEventListener("load", init);
+    })();
+  </script>
+</body>
+</html>
