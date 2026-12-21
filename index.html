@@ -8,7 +8,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=VT323&family=Workbench&display=swap" rel="stylesheet" />
   <!--
-    The Barone Zone: Season 5 Choose-Your-Own-Adventure
+    The Barone Zone: Season 5 Arcade Hub
+    1) Scruples — 120 cards × 5 characters = 600 combinations,
+       10-round speed-bonus quiz + 6-char arcade high scores
+    2) Save Bar One — Choose-Your-Own-Adventure (3 branching mini-quests)
+    3) High Scores — Dedicated screen with blinking color-cycle header
     Style: Flat ASCII-inspired 1980s text adventure
     Palette: Royal Indigo, Crimson, Galaxy Cyan, Solar Gold, Nebula Magenta, Ink, Sclera White
   -->
@@ -52,12 +56,13 @@
       overflow-x: hidden;
     }
 
-    button {
+    button, input {
       font-family: inherit;
       color: inherit;
     }
 
-    button:focus-visible {
+    button:focus-visible,
+    input:focus-visible {
       outline: 1px dashed var(--gold);
       outline-offset: 2px;
     }
@@ -82,6 +87,11 @@
     .screen.active {
       display: block;
       animation: screenFade 0.15s ease-out both;
+    }
+
+    .hub-spacer {
+      height: 16px;
+      width: 100%;
     }
 
     @keyframes screenFade {
@@ -109,12 +119,16 @@
     }
 
     /* ================================================================
-       2. FLAT ASCII TERMINAL FRAME (No bevels, no drop shadows)
+       2. FLAT ASCII TERMINAL FRAME
        ================================================================ */
     .terminal-frame {
       background: var(--indigo-deep);
       border: 1px solid var(--cyan);
       padding: 0;
+    }
+
+    .terminal-frame.is-magenta {
+      border-color: var(--magenta);
     }
 
     .ascii-bar {
@@ -130,6 +144,11 @@
       user-select: none;
       overflow: hidden;
       white-space: nowrap;
+    }
+
+    .terminal-frame.is-magenta .ascii-bar {
+      color: var(--magenta);
+      border-bottom-color: var(--magenta);
     }
 
     .ascii-ribbon {
@@ -157,12 +176,20 @@
       border-bottom: 1px dashed var(--cyan);
     }
 
+    .terminal-frame.is-magenta .hero-header {
+      border-bottom-color: var(--magenta);
+    }
+
     .eyebrow {
       font-size: 0.76rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--cyan);
       margin-bottom: 8px;
+    }
+
+    .terminal-frame.is-magenta .eyebrow {
+      color: var(--magenta);
     }
 
     .eyebrow::before {
@@ -173,9 +200,9 @@
     .hero-title {
       margin: 0 0 12px;
       font-family: var(--font-display);
-      font-size: clamp(2.4rem, 9vw, 3.4rem);
+      font-size: clamp(2.2rem, 8.5vw, 3.3rem);
       font-weight: 400;
-      line-height: 0.95;
+      line-height: 0.96;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--gold);
@@ -191,17 +218,6 @@
     .hero-subtitle strong {
       color: var(--sclera);
       font-weight: 600;
-    }
-
-    .ascii-rule {
-      margin: 18px 0 14px;
-      font-size: 0.78rem;
-      letter-spacing: 0.05em;
-      color: var(--cyan);
-      opacity: 0.7;
-      white-space: nowrap;
-      overflow: hidden;
-      user-select: none;
     }
 
     .quest-grid {
@@ -266,13 +282,8 @@
       color: var(--gold);
     }
 
-    .quest-solved-mark::before {
-      content: "[* ";
-    }
-
-    .quest-solved-mark::after {
-      content: "]";
-    }
+    .quest-solved-mark::before { content: "[* "; }
+    .quest-solved-mark::after  { content: "]"; }
 
     .quest-card-title {
       font-size: 1.05rem;
@@ -313,8 +324,24 @@
       gap: 8px;
     }
 
+    .hub-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .hub-stat {
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
     /* ================================================================
-       4. SCROLLING ASCII STORY FEED
+       4. SCROLLING ASCII STORY FEED (CYOA)
        ================================================================ */
     .story-header {
       display: flex;
@@ -326,6 +353,10 @@
       border-bottom: 1px dashed var(--cyan);
     }
 
+    .terminal-frame.is-magenta .story-header {
+      border-bottom-color: var(--magenta);
+    }
+
     .story-title {
       margin: 0;
       font-family: var(--font-display);
@@ -335,6 +366,10 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--gold);
+    }
+
+    .story-title.blink-colors {
+      animation: winCycle 1.8s steps(1, end) infinite;
     }
 
     .story-feed {
@@ -359,14 +394,9 @@
       color: var(--sclera);
     }
 
-    .story-text:last-child {
-      margin-bottom: 0;
-    }
+    .story-text:last-child { margin-bottom: 0; }
 
-    /* Zero-shift typewriter reveal + flat block cursor */
-    .tw-rest {
-      visibility: hidden;
-    }
+    .tw-rest { visibility: hidden; }
 
     .tw-cursor {
       position: relative;
@@ -395,11 +425,8 @@
       animation: cursorBlink 0.9s steps(1, end) infinite;
     }
 
-    .story-chosen-wrap {
-      margin-top: 14px;
-    }
+    .story-chosen-wrap { margin-top: 14px; }
 
-    /* Flat alternating cover-palette choice tags */
     .story-chosen {
       display: inline-flex;
       align-items: baseline;
@@ -412,33 +439,12 @@
       line-height: 1.35;
     }
 
-    .story-chosen-arrow {
-      flex-shrink: 0;
-    }
+    .story-chosen-arrow { flex-shrink: 0; }
 
-    .story-chosen[data-color="crimson"] {
-      background: var(--crimson);
-      border-color: var(--crimson);
-      color: var(--sclera);
-    }
-
-    .story-chosen[data-color="gold"] {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: var(--ink);
-    }
-
-    .story-chosen[data-color="cyan"] {
-      background: var(--cyan);
-      border-color: var(--cyan);
-      color: var(--ink);
-    }
-
-    .story-chosen[data-color="magenta"] {
-      background: var(--magenta);
-      border-color: var(--magenta);
-      color: var(--sclera);
-    }
+    .story-chosen[data-color="crimson"] { background: var(--crimson); border-color: var(--crimson); color: var(--sclera); }
+    .story-chosen[data-color="gold"]    { background: var(--gold);    border-color: var(--gold);    color: var(--ink); }
+    .story-chosen[data-color="cyan"]    { background: var(--cyan);    border-color: var(--cyan);    color: var(--ink); }
+    .story-chosen[data-color="magenta"] { background: var(--magenta); border-color: var(--magenta); color: var(--sclera); }
 
     .story-choices {
       display: flex;
@@ -519,9 +525,7 @@
       color: var(--cyan);
     }
 
-    .story-ending.is-fail .story-path-status {
-      color: var(--gold);
-    }
+    .story-ending.is-fail .story-path-status { color: var(--gold); }
 
     .story-finale {
       margin-top: 20px;
@@ -533,12 +537,299 @@
       animation: winCycle 1.8s steps(1, end) infinite;
     }
 
-    .story-ending .btn-row {
-      margin-top: 20px;
+    .story-ending .btn-row { margin-top: 20px; }
+
+    /* ================================================================
+       5. SCRUPLES
+       ================================================================ */
+    .sc-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(184, 61, 130, 0.55);
+      background: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sc-status-round { color: var(--cyan); }
+    .sc-status-score { color: var(--gold); }
+
+    .sc-timer-wrap {
+      margin-bottom: 16px;
+    }
+
+    .sc-timer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sclera);
+      margin-bottom: 6px;
+    }
+
+    .sc-timer-meta.is-hot { color: var(--gold); }
+
+    .sc-timer-track {
+      width: 100%;
+      height: 10px;
+      background: var(--ink);
+      border: 1px solid rgba(244, 245, 251, 0.35);
+      overflow: hidden;
+    }
+
+    .sc-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--gold);
+      transition: width 0.08s linear, background-color 0.2s ease;
+    }
+
+    .sc-timer-fill.is-mid { background: var(--cyan); }
+    .sc-timer-fill.is-low { background: var(--crimson); }
+
+    .sc-char-card {
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(244, 245, 251, 0.28);
+      border-left: 5px solid var(--cyan);
+      background: rgba(11, 14, 36, 0.65);
+    }
+
+    .sc-char-card[data-char="ray"]    { border-left-color: var(--cyan); }
+    .sc-char-card[data-char="robert"] { border-left-color: var(--gold); }
+    .sc-char-card[data-char="debra"]  { border-left-color: var(--magenta); }
+    .sc-char-card[data-char="marie"]  { border-left-color: var(--sclera); }
+    .sc-char-card[data-char="frank"]  { border-left-color: var(--crimson); }
+
+    .sc-char-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .sc-char-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 5.5vw, 2rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0;
+    }
+
+    .sc-char-alignment {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-top: 4px;
+    }
+
+    .sc-question-box {
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      border: 1px dashed var(--gold);
+      background: rgba(32, 42, 122, 0.35);
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: var(--sclera);
+    }
+
+    .sc-question-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .sc-answer-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sc-ans-btn {
+      appearance: none;
+      padding: 14px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: transparent;
+      border: 2px solid currentColor;
+      cursor: pointer;
+      transition: background-color 0.08s ease, color 0.08s ease;
+    }
+
+    .sc-ans-btn.is-yes { color: var(--gold); }
+    .sc-ans-btn.is-yes:hover,
+    .sc-ans-btn.is-yes:focus-visible {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .sc-ans-btn.is-no { color: var(--crimson); }
+    .sc-ans-btn.is-no:hover,
+    .sc-ans-btn.is-no:focus-visible {
+      background: var(--crimson);
+      color: var(--sclera);
+    }
+
+    .sc-ans-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .sc-feedback {
+      padding: 14px 14px;
+      margin-bottom: 16px;
+      border: 1px solid var(--cyan);
+      background: var(--ink);
+      animation: screenFade 0.14s ease-out both;
+    }
+
+    .sc-feedback.is-right { border-color: var(--gold); }
+    .sc-feedback.is-wrong { border-color: var(--crimson); }
+
+    .sc-feedback-head {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .sc-feedback.is-right .sc-feedback-head { color: var(--gold); }
+    .sc-feedback.is-wrong .sc-feedback-head { color: var(--crimson); }
+
+    .sc-feedback-meta {
+      font-size: 0.8rem;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+
+    .sc-rules {
+      margin-top: 16px;
+      border: 1px dashed rgba(184, 61, 130, 0.55);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .sc-rules summary {
+      cursor: pointer;
+      color: var(--magenta);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      list-style: none;
+    }
+
+    .sc-rules summary::-webkit-details-marker { display: none; }
+    .sc-rules summary::before { content: "[+] "; }
+    .sc-rules[open] summary::before { content: "[-] "; }
+
+    .sc-rules-body {
+      margin-top: 10px;
+      line-height: 1.55;
+    }
+
+    .sc-rules-body ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    /* High Score Entry & Table */
+    .sc-initials-box {
+      padding: 14px;
+      margin: 16px 0;
+      border: 1px solid var(--gold);
+      background: var(--ink);
+    }
+
+    .sc-initials-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .sc-initials-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .sc-initials-input {
+      width: 140px;
+      padding: 8px 10px;
+      background: var(--indigo-deep);
+      border: 1px solid var(--gold);
+      color: var(--sclera);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .sc-table-wrap {
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+
+    .sc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .sc-table th,
+    .sc-table td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px dashed rgba(244, 245, 251, 0.2);
+    }
+
+    .sc-table th {
+      color: var(--magenta);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.74rem;
+    }
+
+    .sc-table td.num,
+    .sc-table th.num {
+      text-align: right;
+    }
+
+    .sc-table tr.is-new td {
+      color: var(--gold);
+      font-weight: 700;
     }
 
     /* ================================================================
-       5. FLAT ASCII BRACKET BUTTONS & FOOTER
+       6. FLAT ASCII BRACKET BUTTONS & FOOTER
        ================================================================ */
     .btn-row {
       display: flex;
@@ -569,29 +860,19 @@
     .btn::after  { content: " ]"; }
 
     .btn-primary { color: var(--gold); }
-    .btn-primary:hover, .btn-primary:focus-visible {
-      background: var(--gold);
-      color: var(--ink);
-    }
+    .btn-primary:hover, .btn-primary:focus-visible { background: var(--gold); color: var(--ink); }
 
     .btn-danger { color: var(--crimson); }
-    .btn-danger:hover, .btn-danger:focus-visible {
-      background: var(--crimson);
-      color: var(--sclera);
-    }
+    .btn-danger:hover, .btn-danger:focus-visible { background: var(--crimson); color: var(--sclera); }
 
     .btn-cyan { color: var(--cyan); }
-    .btn-cyan:hover, .btn-cyan:focus-visible {
-      background: var(--cyan);
-      color: var(--ink);
-    }
+    .btn-cyan:hover, .btn-cyan:focus-visible { background: var(--cyan); color: var(--ink); }
+
+    .btn-magenta { color: var(--magenta); }
+    .btn-magenta:hover, .btn-magenta:focus-visible { background: var(--magenta); color: var(--sclera); }
 
     .btn-ghost { color: var(--muted); }
-    .btn-ghost:hover, .btn-ghost:focus-visible {
-      background: var(--indigo-bright);
-      border-color: var(--sclera);
-      color: var(--sclera);
-    }
+    .btn-ghost:hover, .btn-ghost:focus-visible { background: var(--indigo-bright); border-color: var(--sclera); color: var(--sclera); }
 
     .btn-sm {
       padding: 5px 9px;
@@ -607,25 +888,20 @@
     }
 
     @media (max-width: 520px) {
-      .app-shell {
-        padding: 12px 10px 30px;
-      }
-
-      .card-body {
-        padding: 18px 14px 20px;
-      }
-
-      .quest-card {
-        padding: 12px 12px;
-      }
+      .app-shell { padding: 12px 10px 30px; }
+      .card-body { padding: 18px 14px 20px; }
+      .quest-card { padding: 12px 12px; }
+      .sc-answer-row { grid-template-columns: 1fr; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .story-cursor,
       .story-finale .story-ending-title.win,
+      .story-title.blink-colors,
       .screen.active,
       .story-entry,
-      .story-entry.shake {
+      .story-entry.shake,
+      .sc-feedback {
         animation: none !important;
       }
     }
@@ -634,9 +910,38 @@
 <body>
   <div class="app-shell">
     <!-- ============================================================
-         SCREEN 1: HUB / QUEST SELECT
+         SCREEN 1: HUB (SCRUPLES + SAVE BAR ONE)
          ============================================================ -->
     <main id="view-hub" class="screen active">
+      <!-- GAME 1: SCRUPLES -->
+      <section class="terminal-frame is-magenta">
+        <div class="ascii-bar" aria-hidden="true">
+          <span>+---[ SCRUPLES ]---</span>
+          <span>---+</span>
+        </div>
+        <div class="ascii-ribbon" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="hero-header">
+            <div class="eyebrow">Moral Dilemma Speed Quiz</div>
+            <h1 class="hero-title">Scruples</h1>
+            <p class="hero-subtitle">
+              It's the classic game of moral dilemmas. Each round assigns Ray, Robert, Debra, Marie, or Frank one of <strong>120 possible scenarios</strong>. Guess <strong>YES</strong> or <strong>NO</strong> fast for up to a 2.0x <strong>speed baronus</strong>.
+            </p>
+          </div>
+
+          <div class="hub-meta-row">
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-open-scruples">Play Scruples -&gt;</button>
+              <button type="button" class="btn btn-magenta" id="btn-open-highscores">High Scores -&gt;</button>
+            </div>
+            <span class="hub-stat" id="hub-sc-best">Top Score: ---</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="hub-spacer" aria-hidden="true"></div>
+
+      <!-- GAME 2: SAVE BAR ONE (CYOA) -->
       <section class="terminal-frame">
         <div class="ascii-bar" aria-hidden="true">
           <span>+---[ SAVE BAR ONE ]---</span>
@@ -646,7 +951,7 @@
         <div class="card-body">
           <div class="hero-header">
             <div class="eyebrow">Choose Your Own Adventure</div>
-            <h1 class="hero-title">Save Bar One</h1>
+            <h2 class="hero-title">Save Bar One</h2>
             <p class="hero-subtitle">
               Guide Adam, Alex, and Mike through three mini-quests to keep <strong>Bar One</strong> standing. Read each scenario and pick a choice—wrong moves end in disaster.
             </p>
@@ -668,7 +973,7 @@
     </main>
 
     <!-- ============================================================
-         SCREEN 2: SCROLLING STORY ADVENTURE
+         SCREEN 2: CYOA SCROLLING STORY FEED
          ============================================================ -->
     <section id="view-scene" class="screen">
       <div class="terminal-frame">
@@ -687,6 +992,60 @@
       </div>
     </section>
 
+    <!-- ============================================================
+         SCREEN 3: SCRUPLES (SECONDARY SCREEN)
+         ============================================================ -->
+    <section id="view-scruples" class="screen">
+      <div class="terminal-frame is-magenta">
+        <div class="ascii-bar" aria-hidden="true">
+          <span>+---[ SCRUPLES ]---</span>
+          <span>---+</span>
+        </div>
+        <div class="ascii-ribbon" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="story-header">
+            <h2 class="story-title">Scruples</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-sc-hub">&lt;- Hub</button>
+          </div>
+
+          <div id="sc-game-area"></div>
+
+          <details class="sc-rules">
+            <summary>Scoring Rules</summary>
+            <div class="sc-rules-body">
+              <p style="margin:0 0 6px;">Match whether the assigned character would answer <strong>YES</strong> or <strong>NO</strong>. Each correct match earns <strong>100 base points</strong> multiplied by your response speed:</p>
+              <ul>
+                <li><strong>&le; 1s:</strong> x2.0 (200 pts) &middot; <strong>2s:</strong> x1.9 &middot; <strong>3s:</strong> x1.8 ... down to <strong>10s+:</strong> x1.0 (100 pts)</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 4: HIGH SCORES (DEDICATED SCREEN)
+         ============================================================ -->
+    <section id="view-highscores" class="screen">
+      <div class="terminal-frame is-magenta">
+        <div class="ascii-bar" aria-hidden="true">
+          <span>+---[ HIGH SCORES ]---</span>
+          <span>---+</span>
+        </div>
+        <div class="ascii-ribbon" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="story-header">
+            <h2 class="story-title blink-colors">High Scores</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-hs-hub">&lt;- Hub</button>
+          </div>
+          <div id="hs-page-body"></div>
+          <div class="btn-row" style="margin-top:20px;">
+            <button type="button" class="btn btn-primary" id="btn-hs-play">Play Scruples -&gt;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="footer-note">
       Progress saves automatically in this browser
     </div>
@@ -697,17 +1056,16 @@
       "use strict";
 
       /* ================================================================
-         GAME CONFIG — Quick switches for hosting / testing
+         GAME CONFIG
          ================================================================ */
       var GAME_CONFIG = {
-        storageKey: "barone_zone_s5_cyoa_v3"
+        storageKey: "barone_zone_s5_cyoa_v3",
+        scScoresKey: "barone_zone_scruples_scores_v1",
+        scRoundLength: 10
       };
 
       /* ================================================================
-         STORY DATA — All three branching-tree quests:
-           1) Adam: The Kitchen      (10 possible paths)
-           2) Alex: The Bar          (15 possible paths)
-           3) Mike: The Dining Room  (12 possible paths)
+         CYOA STORY DATA (Save Bar One)
          ================================================================ */
       var CODE_SLUR_FAIL = {
         id: "adam_k_code_slur",
@@ -716,7 +1074,6 @@
       };
 
       var QUESTS = [
-        /* -------------------- 1. ADAM: THE KITCHEN -------------------- */
         {
           id: "adam",
           host: "Adam",
@@ -844,8 +1201,6 @@
             }
           }
         },
-
-        /* -------------------- 2. ALEX: THE BAR -------------------- */
         {
           id: "alex",
           host: "Alex",
@@ -994,8 +1349,6 @@
             }
           }
         },
-
-        /* -------------------- 3. MIKE: THE DINING ROOM -------------------- */
         {
           id: "mike",
           host: "Mike",
@@ -1133,7 +1486,159 @@
       ];
 
       /* ================================================================
-         PATH COUNTING (computed directly from QUESTS)
+         SCRUPLES — ALL 120 CARDS × 5 CHARACTERS = 600 COMBINATIONS
+         Format: [question, "Ray|Robert|Debra|Marie|Frank" (Y or N)]
+         ================================================================ */
+      var SCRUPLES_CHARS = [
+        { id: "ray",    name: "Ray",    alignment: "True Neutral",   idx: 0 },
+        { id: "robert", name: "Robert", alignment: "Lawful Good",    idx: 1 },
+        { id: "debra",  name: "Debra",  alignment: "Neutral Good",   idx: 2 },
+        { id: "marie",  name: "Marie",  alignment: "Lawful Neutral", idx: 3 },
+        { id: "frank",  name: "Frank",  alignment: "Chaotic Evil",   idx: 4 }
+      ];
+
+      var SCRUPLES_CARDS_COMPACT = [
+        /* Page 2 */
+        ["Your elderly mother died after contracting food poisoning at a church potluck. Do you press charges?", "N|Y|N|N|Y"],
+        ["You manage a TV station. Your female news anchor has not aged well. Ratings are falling. Do you replace her?", "Y|N|N|Y|Y"],
+        ["You're a college teacher. One of your students plagiarized an essay and should fail the course. She's from a disadvantaged minority. Do you make an exception?", "Y|N|N|N|N"],
+        ["You're completing your income tax form. Do you declare every cent you're supposed to?", "N|Y|Y|Y|N"],
+        ["Your agent helped you when you were struggling. Now a large agency with powerful connections wants you. Do you dump your agent?", "Y|N|N|N|Y"],
+        ["Your pastor is genuinely inspiring. You learn he is having an extramarital affair with his secretary. Do you stop attending his services?", "N|Y|Y|Y|N"],
+        ["Your former lover becomes famous. A tabloid offers you $250,000 for nude pictures and a 'tell all.' Do you sell?", "N|N|N|N|Y"],
+        ["Would you be willing to pay 15% more for fast food so that workers could earn $15 an hour?", "N|Y|Y|Y|N"],
+        ["As the city librarian, you come across library books that say the Jews and Freemasons run the world. Do you remove these books?", "N|Y|Y|Y|N"],
+        ["An aunt sends you a fruitcake every Christmas. Do you confess you don't like it?", "N|Y|N|N|Y"],
+        ["You and your best friend are looking for jobs in the same field. You hear of an excellent opportunity. Do you alert your friend so s/he can also apply?", "N|Y|Y|N|N"],
+        ["Your gym will allow transgender people to use the changing rooms and showers of their choice. Do you switch gyms?", "N|N|N|Y|Y"],
+        ["A student with behavioral issues is failing your course for a third time. Do you pass him just to see the end of him?", "Y|N|N|N|Y"],
+        ["Given the opportunity, would you transfer your consciousness to a robot upon your death?", "Y|N|N|N|Y"],
+        ["A young victim of sexual abuse murders the predator who is a pedophile. Should the youth serve time?", "N|Y|N|N|N"],
+        ["Your romantic partner looks at porn. Do you ask him/her to stop?", "N|Y|Y|Y|N"],
+        ["You know people who are getting Covid benefits they are not entitled to. Do you report them?", "N|Y|N|Y|N"],
+        ["You are convinced the COVID-19 vaccine is not dangerous. Your partner is against vaccinating the children. Would you do it without their knowledge?", "N|N|Y|Y|N"],
+        ["You and your spouse disagree about masks and Covid vaccines. Does this cause you to rethink your marriage?", "N|N|Y|N|N"],
+        ["You are no longer in love. Do you stay married for the sake of the children?", "Y|N|N|Y|Y"],
+
+        /* Page 3 */
+        ["As a website designer, you are offered top money to design a porn site. Do you take the job?", "Y|N|N|N|Y"],
+        ["Your spouse is blathering about a subject that bores you. Do you grin and bear it?", "Y|Y|Y|N|N"],
+        ["A friend introduces you to his/her new heartthrob. You sense a strong mutual attraction. Do you act on it?", "N|N|N|N|Y"],
+        ["In a playoff football game, your coach tells you to target the rival quarterback's recent knee injury. Do you?", "N|N|N|N|Y"],
+        ["You want to satisfy your mate but you can't stay aroused unless you think of someone else. Do you?", "Y|N|Y|Y|Y"],
+        ["You have a date for a great concert when a much hotter prospect becomes available. Do you make an excuse and dump the first date?", "Y|N|N|N|Y"],
+        ["At your wedding reception, your spouse asks if you ever slept with a flirty guest. You did. Do you lie to avoid a horrible scene?", "Y|N|Y|Y|Y"],
+        ["The family dog has a bad cough. A visit to the Vet will cost $150 that you can ill afford. Do you go anyway?", "N|Y|Y|N|N"],
+        ["At a friend's party, you spill some red wine on her expensive Persian rug. Do you mention it?", "N|Y|Y|N|N"],
+        ["Friends who go out a lot are looking for a babysitter. If you recommend yours, she may not be available when you need her. Do you recommend her?", "N|Y|N|N|N"],
+        ["You hire someone who is extremely competent. Months later, you learn that his academic credentials are fraudulent. Do you fire him?", "N|Y|N|Y|N"],
+        ["You have a clear view of a neighbor who does yoga in the nude. Do you ask this person to draw the curtains?", "N|Y|Y|Y|N"],
+        ["Someone invites you to an expensive restaurant and asks how you liked the meal. It was disappointing. Are you candid?", "N|Y|N|Y|Y"],
+        ["You are waiting in line for a coffee. The cashier and a customer are chatting up a storm. Do you ask them to hurry?", "N|N|N|Y|Y"],
+        ["Other members of your track team are illegally using steroids. They say you are the 'weakest link' and demand you take them. Do you?", "N|N|N|N|Y"],
+        ["Your work assignments only take up half your time. Do you pursue personal projects while on the job?", "Y|N|Y|Y|Y"],
+        ["You hit it off with someone you met on Tinder. When you meet for drinks, s/he mentions serious allergies that rule out ever eating together at a restaurant. Do you dump this person?", "Y|N|N|Y|Y"],
+        ["You volunteer at the local food bank two nights a week. On a first date with an attractive person, do you mention your good deed?", "Y|N|Y|Y|Y"],
+        ["A month after your father's death, you find a suicide note that would cause pain. Do you keep it quiet?", "Y|N|Y|Y|Y"],
+        ["Extremists threaten violence against your bookstore if you continue to sell books that offend them. Do you remove these books?", "Y|N|Y|Y|Y"],
+        ["You are concerned about your company's productivity. Do you monitor your employees' computer activity without telling them?", "N|N|Y|Y|Y"],
+        ["A friend invites you to join a powerful secret society. He says it will advance your career. Do you join?", "Y|N|Y|Y|Y"],
+        ["Visiting your hometown, you haven't time to see a friend who will be disappointed. If you don't phone, s/he might not learn you were there. Do you phone?", "N|Y|N|N|N"],
+        ["Six months after moving into your new home, you discover a large stash of gold and silver coins the previous owner had hidden. The owner died. Do you report this to his heirs?", "N|Y|N|N|N"],
+        ["Your six-year-old son likes to play with Barbie dolls. Do you discourage him?", "N|N|N|Y|Y"],
+        ["Your century-old church is an architectural treasure but the congregation is declining. Developers offer $20 million and a sanctuary in the office tower they plan to build. Do you accept?", "Y|N|Y|N|Y"],
+        ["On an airplane, a man asks you to change seats so he can sit with his wife. You don't like his location. Do you move?", "N|Y|Y|N|N"],
+        ["It bugs you that the 1% use loopholes to avoid paying their share of taxes. Your accountant shows you how you can take advantage of these loopholes too. Do you?", "Y|N|Y|Y|Y"],
+        ["You're about to get engaged when your steady tells you s/he has $110K in student debt. Do you get engaged?", "Y|Y|N|N|N"],
+        ["Your elderly mother-in-law doesn't like nursing homes but can't live alone. Do you invite her to live with you?", "N|Y|N|N|N"],
+        ["Excavating for your new house, you discover priceless artifacts from an ancient village. If your property becomes a dig, construction will be stopped. Do you keep quiet?", "Y|N|Y|Y|Y"],
+        ["Legal attempts to stop the clear-cutting of a forest of giant redwoods have failed. Local activists plan to sabotage the logging company's machinery. Do you support this action?", "N|N|Y|N|N"],
+        ["You're at a red light at 2 a.m. There's no traffic in sight. You're in a hurry and the light is taking forever. Do you drive through it?", "Y|N|Y|N|Y"],
+        ["A friend gets drunk and confides that recently s/he injured a cyclist and didn't stop. Do you report your friend?", "N|Y|Y|N|N"],
+        ["To nab criminals and spare the innocent, the government sets up a DNA registry. Everyone must submit a DNA sample. Do you do it?", "Y|Y|Y|N|N"],
+        ["You hit it off with someone on a dating site. After a few weeks, s/he admits to being married. Do you end the liaison?", "N|Y|Y|Y|N"],
+        ["Your mate decides that inside s/he really belongs to your gender. Do you support his/her efforts to change sex?", "N|Y|Y|N|N"],
+        ["You have a great lifestyle thanks to your spouse's successful career. But s/he cheats. Do you endure an empty marriage for the sake of the kids and the lifestyle?", "Y|N|Y|Y|Y"],
+        ["You've been attending class all year. A classmate who hardly ever attended asks to copy your notes. Do you oblige?", "Y|N|Y|N|N"],
+        ["An armored car turns over and $50 bills flutter across the freeway. People are stuffing their pockets. Do you join them?", "N|N|N|N|Y"],
+
+        /* Page 4 */
+        ["You were a TV star in the 1980's but are now strapped for cash. You're invited to endorse diapers for incontinence. Do you?", "Y|N|Y|N|Y"],
+        ["Your gold watch is missing and you're reimbursed by the insurance company. A month later you find the watch. Do you return the money?", "N|Y|Y|N|N"],
+        ["You're young, sexy and single. A wealthy old coot/widow proposes marriage saying s/he'll be dead in a few years and you'll inherit everything. Do you accept the offer?", "Y|N|N|N|Y"],
+        ["While a houseguest, you accidentally knock over and smash a clay bust of your host. It could have fallen by itself. Do you keep silent?", "Y|N|N|Y|Y"],
+        ["You're smitten by a new guy and start dating. Part of his charm is that he is conservative and shy. When he asks, do you admit you've had 37 lovers?", "N|Y|N|N|Y"],
+        ["You're busted for growing pot. You can avoid spending six months in jail by fingering two other growers. Do you?", "Y|Y|Y|Y|Y"],
+        ["You're an M.D. A patient wants a sick note to take time off work to visit a dying parent. Do you provide the note?", "Y|N|Y|Y|Y"],
+        ["You stand to inherit a considerable sum from an estranged parent who died without a Will. You are disposing of furniture when you discover the Will that excludes you. Do you inform the rightful heirs?", "N|Y|N|N|N"],
+        ["Your 91-year-old parent is in a nursing home. The doctor asks you to sign a 'Do Not Resuscitate' order. Do you?", "N|N|Y|N|Y"],
+        ["You're about to trash a hot tea when you see a homeless person sitting nearby. Do you offer it to him?", "N|Y|Y|N|N"],
+        ["You're very attractive. Do you use your sex appeal to advance your career?", "Y|N|Y|Y|Y"],
+        ["You're making love. Your partner's thoughts are clearly somewhere else. Do you call it off?", "N|Y|Y|N|N"],
+        ["A patient calls late Friday to inquire about a test result. As a mere lab technician, you can't tell the patient he's healthy and needn't worry all weekend. Do you break the rules?", "N|N|Y|Y|N"],
+        ["You and a colleague are competing for a promotion. You discover he made a serious mistake on the job but it can be corrected. Do you alert him?", "N|Y|N|N|N"],
+        ["You only got a C for a brilliant essay. A friend repeated the professor's lecture and got an A. Next time, do you echo the professor's view?", "Y|N|Y|Y|Y"],
+        ["You bring a bottle of expensive cognac to a party. At evening's end, the bottle is half-full. Do you take it home?", "Y|N|N|Y|Y"],
+        ["During lunch, a valued client starts telling racist jokes. Do you object?", "N|Y|Y|N|N"],
+        ["Your homosexual neighbor, a pleasant older man, hires your 15-year-old son to paint. Do you veto this?", "N|N|N|Y|Y"],
+        ["A needy acquaintance calls you every day. You're about to end it when she confides she has inherited a fortune. Do you maintain the relationship?", "Y|N|Y|Y|Y"],
+        ["Your children set up a lemonade stand on a busy jogging path. They give free drinks to people who didn't bring money. Do you teach them that this is bad business?", "Y|N|N|Y|Y"],
+        ["Your 15-year-old daughter wants to go on the pill. Do you consent?", "N|N|Y|N|N"],
+        ["You're feeling under the weather. If you phone in sick, a colleague will have to do twice the work. Do you drag yourself to work?", "N|Y|Y|Y|N"],
+        ["You've been pounding the pavement looking for a job. A company that is on strike offers you one. Do you take it?", "Y|N|Y|N|Y"],
+        ["You're a homeowner. A group home for mentally challenged adults is planned for next door. Do you sign a petition to stop it?", "N|N|N|Y|Y"],
+        ["You lose your wedding band but easily replace it with an identical one. Do you mention this to your spouse?", "N|Y|N|N|N"],
+        ["Your lawyer can get you off scot-free if you plead guilty to a minor crime. The alternative is a lengthy trial. You are innocent. Do you plead guilty anyway?", "Y|N|Y|N|Y"],
+        ["A friend recommends a website where you can download the latest movies for free. Do you use it?", "Y|N|Y|N|Y"],
+        ["You hit it off with someone online and arrange to meet. You spot your date from afar and are turned off by their appearance. Do you go through with the date?", "N|Y|Y|N|N"],
+        ["You have a crush on your best friend's spouse. S/he also has eyes for you. Do you remain loyal to your friend?", "Y|Y|Y|Y|N"],
+        ["A friend (or family member) is in dire financial straits. Do you offer him/her a loan?", "N|Y|Y|N|N"],
+        ["Your marriage has lost its sizzle. A friend recommends an illegal drug that increases your feelings of love and sensuality. Do you try it?", "Y|N|N|N|Y"],
+        ["You're planning to spend $50K for a vehicle when your other half suggests spending $30K instead and donating some of the difference to feeding Third World children. Do you do it?", "N|Y|Y|N|N"],
+        ["Your dad's dying wish is to be buried in his homeland. The expense will cost most of your inheritance. Do you honor the request?", "N|Y|N|N|N"],
+        ["Your blueberry pie wins prizes at country fairs. A friend asks for the recipe. Do you give it?", "Y|Y|Y|N|N"],
+        ["You're going to leave your bike unlocked while you pop into a store when you see a minority youth coming your way. Do you lock the bike?", "Y|N|Y|Y|Y"],
+        ["A co-worker phones in sick on a Friday. On Facebook, you see s/he went to the cottage. Do you alert your boss?", "N|Y|N|Y|N"],
+        ["You own a restaurant and notice that pretty waitresses draw more customers. A pleasant but homely young woman applies. Do you hire her?", "N|Y|Y|N|N"],
+        ["You agree to let an apartment. Someone else offers you $200 more per month to rent to him. Do you find an excuse to break your verbal agreement?", "Y|N|N|Y|Y"],
+        ["The couple in the next apartment is fighting. Later, you speak to the woman who has minor bruises. She asks you not to call police. Do you call them?", "N|Y|Y|N|N"],
+        ["You're a devout atheist. Someone you met online is extremely attractive but insists you attend his/her Bible Study Class. Do you go?", "Y|N|N|N|Y"],
+
+        /* Page 5 */
+        ["A 12-year-old girl has cancer. Her family rejects chemotherapy in favor of alternative cures. Should the child be removed from their custody?", "Y|Y|Y|Y|N"],
+        ["You've accepted a date to a movie when someone you like much more asks you out. Do you cancel the first date?", "Y|N|N|N|Y"],
+        ["You're driving alone on a highway at night when a desperate-looking person tries to flag you down. Do you stop?", "N|Y|N|N|N"],
+        ["Your son's Fifth Grade teacher is gay and asks children to question their gender. Do you protest to the Principal?", "N|N|N|Y|Y"],
+        ["You feel you're underpaid. Do you still give your job 100%?", "N|Y|Y|Y|N"],
+        ["You're traveling in Uzbekistan when shepherds invite you to a feast. You're given the sheep's eyeball, the greatest delicacy. To refuse it is an insult. Everyone's watching. Do you gulp it down?", "N|Y|N|N|N"],
+        ["You're invited to a party. A friend who should have been invited but wasn't asks what you're doing that evening. Do you say?", "N|Y|N|Y|Y"],
+        ["Women: You're perfectly capable of changing a flat tire. When a man stops and offers to do it for you, do you let him?", "Y|Y|Y|Y|Y"],
+        ["You're a cop. Fellow cops are using and selling the illegal drugs they have confiscated. The Chief's in on it. Do you blow the whistle?", "N|Y|Y|N|N"],
+        ["You're on a committee to award a $100,000 literary prize. A front-runner is a former childhood friend whose writing career has eclipsed yours. Do you steer the prize to another candidate?", "Y|N|N|Y|Y"],
+        ["It's been slim pickings at your law firm. A potential client asks if he should sue his employer. Do you exaggerate his chance of success?", "Y|N|N|Y|Y"],
+        ["You're homeless. You find $2000 cash in a paper bag. Do you bring it to the police so they can find its rightful owner?", "N|Y|N|N|N"],
+        ["You're a hockey player. Your team plays dirty and starts a bench clearing brawl. The team needs your muscle. Do you wade in?", "N|N|N|N|Y"],
+        ["In a bar, you witness a man coming on to a woman who asks to be left alone. He won't be discouraged. Do you intervene?", "N|Y|Y|N|N"],
+        ["You're fed up with your spouse and are about to leave when s/he contracts cancer. Do you stay?", "Y|Y|Y|Y|N"],
+        ["In the distance you spot an old acquaintance who is down on his luck and talks forever. Do you take evasive action?", "Y|N|Y|Y|Y"],
+        ["You're in a hot tub at a resort when an attractive stranger starts playing footsie with you. Do you see where this leads?", "Y|N|N|N|Y"],
+        ["You lose more respect for a friend every time she gossips. But, damn it, her stories are fascinating. Do you refuse to hear another?", "N|Y|N|N|N"],
+        ["On a cold spring day, you accidentally drive through a puddle and soak someone waiting at a bus stop. Do you stop and make amends?", "N|Y|N|N|N"],
+        ["You recognize your favorite movie star having a coffee at a deli. She is incognito to avoid being bothered. Do you approach her?", "Y|N|N|Y|Y"]
+      ];
+
+      var SCRUPLES_CARDS = SCRUPLES_CARDS_COMPACT.map(function (entry) {
+        var flags = entry[1].split("|");
+        var ans = {};
+        for (var i = 0; i < SCRUPLES_CHARS.length; i++) {
+          var ch = SCRUPLES_CHARS[i];
+          ans[ch.id] = flags[i] === "Y" ? "YES" : "NO";
+        }
+        return { q: entry[0], ans: ans };
+      });
+
+      /* ================================================================
+         CYOA PATH COUNTING
          ================================================================ */
       var questPaths = {};
 
@@ -1161,19 +1666,7 @@
             delete stack[nodeId];
           };
           walk(quest.startNode || "start", "", {});
-        } else if (quest.steps) {
-          for (var s = 0; s < quest.steps.length; s++) {
-            var step = quest.steps[s];
-            for (var c = 0; c < step.choices.length; c++) {
-              var ch = step.choices[c];
-              if (!ch.correct || s === quest.steps.length - 1) {
-                total++;
-                map[s + "-" + c] = total;
-              }
-            }
-          }
         }
-
         return { map: map, total: total };
       }
 
@@ -1190,12 +1683,11 @@
         if (!info || !info.total || !pathKey) return "";
         var pathNum = info.map[pathKey];
         if (!pathNum) return "";
-        var status = kind === "fail" ? "Failed" : "Solved";
-        return status + " - Ending #" + pathNum + "/" + info.total;
+        return (kind === "fail" ? "Failed" : "Solved") + " - Ending #" + pathNum + "/" + info.total;
       }
 
       /* ================================================================
-         STATE & HELPERS
+         SHARED STATE & HELPERS
          ================================================================ */
       var CHOICE_BADGE_COLORS = ["crimson", "gold", "cyan", "magenta"];
 
@@ -1203,7 +1695,6 @@
         solved: {},
         activeQuestId: null,
         activeNodeId: "start",
-        activeStepIndex: 0,
         choicePath: [],
         choiceCount: 0,
         ended: false,
@@ -1253,11 +1744,7 @@
         }
         var target = byId(screenId);
         if (target) target.classList.add("active");
-        try {
-          window.scrollTo(0, 0);
-        } catch (err) {
-          /* Ignore scroll failures in restricted frames */
-        }
+        try { window.scrollTo(0, 0); } catch (err) {}
       }
 
       function loadState() {
@@ -1273,19 +1760,13 @@
             }
             state.solved = clean;
           }
-        } catch (err) {
-          /* Ignore storage errors inside strict iframes or private mode */
-        }
+        } catch (err) {}
       }
 
       function saveState() {
         try {
-          window.localStorage.setItem(GAME_CONFIG.storageKey, JSON.stringify({
-            solved: state.solved
-          }));
-        } catch (err) {
-          /* Fail silently if storage is blocked */
-        }
+          window.localStorage.setItem(GAME_CONFIG.storageKey, JSON.stringify({ solved: state.solved }));
+        } catch (err) {}
       }
 
       /* ================================================================
@@ -1325,11 +1806,7 @@
 
             card.appendChild(top);
             card.appendChild(titleEl);
-
-            card.addEventListener("click", function () {
-              startQuest(quest.id);
-            });
-
+            card.addEventListener("click", function () { startQuest(quest.id); });
             grid.appendChild(card);
           })(QUESTS[i]);
         }
@@ -1337,54 +1814,19 @@
         var solvedCount = countSolved();
         var hint = byId("hub-hint");
         if (hint) {
-          if (solvedCount === QUESTS.length) {
-            hint.textContent = solvedCount + " of " + QUESTS.length + " solved. Bar One stands!";
-          } else {
-            hint.textContent = solvedCount + " of " + QUESTS.length + " solved. Finish all 3 hosts to beat the game.";
-          }
+          hint.textContent = solvedCount === QUESTS.length
+            ? (solvedCount + " of " + QUESTS.length + " solved. Bar One stands!")
+            : (solvedCount + " of " + QUESTS.length + " solved. Finish all 3 hosts to beat the game.");
         }
 
         var resetBtn = byId("btn-reset");
-        if (resetBtn) {
-          resetBtn.style.display = solvedCount > 0 ? "inline-flex" : "none";
-        }
+        if (resetBtn) resetBtn.style.display = solvedCount > 0 ? "inline-flex" : "none";
+
+        renderHubScruplesScores();
       }
 
       /* ================================================================
-         GAMEPLAY: SCROLLING STORY FEED
-         ================================================================ */
-      function getCurrentScene(quest) {
-        if (quest.nodes) return quest.nodes[state.activeNodeId] || null;
-        return quest.steps[state.activeStepIndex] || null;
-      }
-
-      function scrollToElement(el) {
-        if (!el) return;
-        var doScroll = function () {
-          try {
-            el.scrollIntoView({ behavior: "smooth", block: "start" });
-          } catch (err) {
-            try { el.scrollIntoView(true); } catch (ignore) {}
-          }
-        };
-        if (window.requestAnimationFrame) {
-          window.requestAnimationFrame(doScroll);
-        } else {
-          doScroll();
-        }
-      }
-
-      function addParagraph(parent, text, className) {
-        if (!text) return null;
-        var p = document.createElement("p");
-        p.className = className || "story-text";
-        p.textContent = text;
-        parent.appendChild(p);
-        return p;
-      }
-
-      /* ================================================================
-         TYPEWRITER EFFECT (Zero layout shift, skippable)
+         CYOA: SCROLLING STORY FEED + TYPEWRITER
          ================================================================ */
       var typeTimer = null;
       var finishTyping = null;
@@ -1420,9 +1862,7 @@
         }
         var fn = finishTyping;
         finishTyping = null;
-        if (flush && typeof fn === "function") {
-          fn();
-        }
+        if (flush && typeof fn === "function") fn();
       }
 
       function runTypewriter(elements, showIdleCursor) {
@@ -1476,17 +1916,12 @@
             items[k].el.removeAttribute("aria-label");
             items[k].el.textContent = items[k].text;
           }
-          if (showIdleCursor) {
-            attachIdleCursor(items[items.length - 1].el);
-          }
+          if (showIdleCursor) attachIdleCursor(items[items.length - 1].el);
         };
 
         typeTimer = window.setInterval(function () {
           var cur = items[itemIdx];
-          if (!cur) {
-            stopTyping(true);
-            return;
-          }
+          if (!cur) { stopTyping(true); return; }
 
           charIdx = Math.min(cur.text.length, charIdx + charsPerTick);
           cur.shown.textContent = cur.text.slice(0, charIdx);
@@ -1497,13 +1932,31 @@
             charIdx = 0;
             if (itemIdx < items.length) {
               if (cur.cursor.parentNode) cur.cursor.parentNode.removeChild(cur.cursor);
-              var next = items[itemIdx];
-              next.el.insertBefore(cur.cursor, next.rest);
+              items[itemIdx].el.insertBefore(cur.cursor, items[itemIdx].rest);
             } else {
               stopTyping(true);
             }
           }
         }, 16);
+      }
+
+      function scrollToElement(el) {
+        if (!el) return;
+        var doScroll = function () {
+          try { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+          catch (err) { try { el.scrollIntoView(true); } catch (ignore) {} }
+        };
+        if (window.requestAnimationFrame) window.requestAnimationFrame(doScroll);
+        else doScroll();
+      }
+
+      function addParagraph(parent, text, className) {
+        if (!text) return null;
+        var p = document.createElement("p");
+        p.className = className || "story-text";
+        p.textContent = text;
+        parent.appendChild(p);
+        return p;
       }
 
       function startQuest(questId) {
@@ -1512,7 +1965,6 @@
         if (!quest) return;
         state.activeQuestId = quest.id;
         state.activeNodeId = quest.startNode || "start";
-        state.activeStepIndex = 0;
         state.choicePath = [];
         state.choiceCount = 0;
         state.ended = false;
@@ -1524,11 +1976,8 @@
       }
 
       function appendScene(quest, feedback, shouldScroll) {
-        var scene = getCurrentScene(quest);
-        if (!scene) {
-          goHub();
-          return;
-        }
+        var scene = quest.nodes[state.activeNodeId] || null;
+        if (!scene) { goHub(); return; }
 
         var feed = byId("story-feed");
         var entry = document.createElement("div");
@@ -1563,10 +2012,7 @@
         entry.appendChild(choicesWrap);
         feed.appendChild(entry);
         runTypewriter(proseEls, true);
-
-        if (shouldScroll) {
-          scrollToElement(entry);
-        }
+        if (shouldScroll) scrollToElement(entry);
       }
 
       function lockChoice(choicesWrap, label) {
@@ -1604,48 +2050,23 @@
         if (choicesWrap) choicesWrap.setAttribute("data-locked", "true");
         stopTyping(true);
 
-        if (typeof choiceIndex === "number") {
-          state.choicePath.push(choiceIndex);
-        }
-        var pathKey = quest.nodes
-          ? state.choicePath.join("-")
-          : (state.activeStepIndex + "-" + choiceIndex);
-
+        if (typeof choiceIndex === "number") state.choicePath.push(choiceIndex);
+        var pathKey = state.choicePath.join("-");
         lockChoice(choicesWrap, choice.label);
 
-        if (quest.nodes) {
-          if (choice.fail) {
-            appendOutcome("fail", quest, choice.fail, pathKey);
-            return;
-          }
-
-          if (choice.win) {
-            state.solved[quest.id] = true;
-            saveState();
-            appendOutcome("win", quest, choice.win, pathKey);
-            return;
-          }
-
-          if (choice.next && quest.nodes[choice.next]) {
-            state.activeNodeId = choice.next;
-            appendScene(quest, choice.feedback || "", true);
-          }
-          return;
-        }
-
-        if (!choice.correct) {
+        if (choice.fail) {
           appendOutcome("fail", quest, choice.fail, pathKey);
           return;
         }
-
-        var nextIndex = state.activeStepIndex + 1;
-        if (nextIndex < quest.steps.length) {
-          state.activeStepIndex = nextIndex;
-          appendScene(quest, choice.feedback || "", true);
-        } else {
+        if (choice.win) {
           state.solved[quest.id] = true;
           saveState();
-          appendOutcome("win", quest, quest.win, pathKey);
+          appendOutcome("win", quest, choice.win, pathKey);
+          return;
+        }
+        if (choice.next && quest.nodes[choice.next]) {
+          state.activeNodeId = choice.next;
+          appendScene(quest, choice.feedback || "", true);
         }
       }
 
@@ -1658,27 +2079,16 @@
 
         var heading = document.createElement("h3");
         heading.className = "story-ending-title " + kind;
-        heading.textContent = kind === "fail"
-          ? ("Game Over — " + data.title)
-          : data.title;
+        heading.textContent = kind === "fail" ? ("Game Over — " + data.title) : data.title;
         entry.appendChild(heading);
 
         var pathLabel = getPathLabel(kind, quest, pathKey);
-        if (pathLabel) {
-          addParagraph(entry, pathLabel, "story-path-status");
-        }
+        if (pathLabel) addParagraph(entry, pathLabel, "story-path-status");
 
         var outcomeEls = [];
         if (data.text) {
           var tEl = addParagraph(entry, data.text);
           if (tEl) outcomeEls.push(tEl);
-        } else {
-          var lEl = addParagraph(entry, data.lead);
-          var rEl = addParagraph(entry, data.restaurant);
-          var pEl = addParagraph(entry, data.podcast);
-          if (lEl) outcomeEls.push(lEl);
-          if (rEl) outcomeEls.push(rEl);
-          if (pEl) outcomeEls.push(pEl);
         }
 
         var actions = document.createElement("div");
@@ -1686,14 +2096,11 @@
 
         if (kind === "fail") {
           entry.classList.add("shake");
-
           var retryBtn = document.createElement("button");
           retryBtn.type = "button";
           retryBtn.className = "btn btn-danger";
           retryBtn.textContent = "Retry";
-          retryBtn.addEventListener("click", function () {
-            startQuest(quest.id);
-          });
+          retryBtn.addEventListener("click", function () { startQuest(quest.id); });
 
           var hubBtn = document.createElement("button");
           hubBtn.type = "button";
@@ -1705,7 +2112,6 @@
           actions.appendChild(hubBtn);
         } else {
           var solvedCount = countSolved();
-
           if (solvedCount === QUESTS.length) {
             var finale = document.createElement("div");
             finale.className = "story-finale";
@@ -1715,12 +2121,8 @@
             finaleTitle.textContent = "Success!";
             finale.appendChild(finaleTitle);
 
-            var fEl = addParagraph(
-              finale,
-              "Bar One is still standing. Play again to find all of the possible endings."
-            );
+            var fEl = addParagraph(finale, "Bar One is still standing. Play again to find all of the possible endings.");
             if (fEl) outcomeEls.push(fEl);
-
             entry.appendChild(finale);
 
             var replayAllBtn = document.createElement("button");
@@ -1737,22 +2139,16 @@
               nextBtn.type = "button";
               nextBtn.className = "btn btn-primary";
               nextBtn.textContent = "Next: " + nextQuest.host + "'s Quest ->";
-              nextBtn.addEventListener("click", function () {
-                startQuest(nextId);
-              });
+              nextBtn.addEventListener("click", function () { startQuest(nextId); });
               actions.appendChild(nextBtn);
             }
 
-            if (quest.nodes) {
-              var replayQuestBtn = document.createElement("button");
-              replayQuestBtn.type = "button";
-              replayQuestBtn.className = "btn btn-cyan";
-              replayQuestBtn.textContent = "Replay " + quest.title;
-              replayQuestBtn.addEventListener("click", function () {
-                startQuest(quest.id);
-              });
-              actions.appendChild(replayQuestBtn);
-            }
+            var replayQuestBtn = document.createElement("button");
+            replayQuestBtn.type = "button";
+            replayQuestBtn.className = "btn btn-cyan";
+            replayQuestBtn.textContent = "Replay " + quest.title;
+            replayQuestBtn.addEventListener("click", function () { startQuest(quest.id); });
+            actions.appendChild(replayQuestBtn);
           }
 
           var backBtn = document.createElement("button");
@@ -1771,6 +2167,7 @@
 
       function goHub() {
         stopTyping(false);
+        stopScTimer();
         renderHub();
         showScreen("view-hub");
       }
@@ -1811,11 +2208,366 @@
       }
 
       /* ================================================================
+         SCRUPLES (10-Round Speed Quiz + Arcade High Scores)
+         ================================================================ */
+      var scState = {
+        deck: [],
+        index: 0,
+        score: 0,
+        correctCount: 0,
+        questionStartMs: 0,
+        answered: false,
+        savedCurrentRun: false,
+        lastSavedId: null,
+        results: []
+      };
+
+      var scTimerInterval = null;
+
+      function stopScTimer() {
+        if (scTimerInterval) {
+          window.clearInterval(scTimerInterval);
+          scTimerInterval = null;
+        }
+      }
+
+      function getSpeedMultiplier(elapsedSec) {
+        var sec = Math.max(1, Math.floor(elapsedSec));
+        if (sec <= 1) return 2.0;
+        if (sec >= 10) return 1.0;
+        return Math.round((2.1 - sec * 0.1) * 10) / 10;
+      }
+
+      function loadScScores() {
+        try {
+          var raw = window.localStorage.getItem(GAME_CONFIG.scScoresKey);
+          if (!raw) return [];
+          var list = JSON.parse(raw);
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveScScores(list) {
+        try {
+          window.localStorage.setItem(GAME_CONFIG.scScoresKey, JSON.stringify(list));
+        } catch (err) {}
+      }
+
+      function addScHighScore(name, score, correctCount) {
+        var cleanName = String(name || "ANON").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 6);
+        if (!cleanName) cleanName = "ANON";
+        var id = Date.now() + "-" + Math.floor(Math.random() * 10000);
+        var scores = loadScScores();
+        scores.push({
+          id: id,
+          name: cleanName,
+          score: score,
+          correct: correctCount
+        });
+        scores.sort(function (a, b) { return b.score - a.score; });
+        scores = scores.slice(0, 10);
+        saveScScores(scores);
+        return id;
+      }
+
+      function buildScScoreTableHtml(highlightId) {
+        var scores = loadScScores();
+        if (!scores.length) {
+          return "<p style='margin:0; font-size:0.86rem; color:var(--muted);'>No high scores yet. Play a round of Scruples to claim #1.</p>";
+        }
+        var html = "<div class='sc-table-wrap'><table class='sc-table'><thead><tr><th>#</th><th>Name</th><th class='num'>Hits</th><th class='num'>Score</th></tr></thead><tbody>";
+        for (var i = 0; i < scores.length; i++) {
+          var row = scores[i];
+          var cls = (highlightId && row.id === highlightId) ? " class='is-new'" : "";
+          html += "<tr" + cls + "><td>" + (i + 1) + "</td><td>" + escapeHtml(row.name) + "</td><td class='num'>" + row.correct + "/10</td><td class='num'>" + row.score + "</td></tr>";
+        }
+        html += "</tbody></table></div>";
+        return html;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderHubScruplesScores() {
+        var scores = loadScScores();
+        var bestEl = byId("hub-sc-best");
+        if (bestEl) {
+          bestEl.textContent = scores.length
+            ? ("Top Score: " + scores[0].score + " (" + scores[0].name + ")")
+            : "Top Score: ---";
+        }
+      }
+
+      function openHighScores() {
+        stopTyping(false);
+        stopScTimer();
+        var body = byId("hs-page-body");
+        if (body) {
+          body.innerHTML = buildScScoreTableHtml(null);
+        }
+        showScreen("view-highscores");
+      }
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function startScruples() {
+        stopTyping(false);
+        stopScTimer();
+        var shuffledCards = shuffle(SCRUPLES_CARDS);
+        var chosen = shuffledCards.slice(0, GAME_CONFIG.scRoundLength);
+        scState.deck = [];
+        for (var i = 0; i < chosen.length; i++) {
+          var ch = SCRUPLES_CHARS[Math.floor(Math.random() * SCRUPLES_CHARS.length)];
+          scState.deck.push({ card: chosen[i], char: ch });
+        }
+        scState.index = 0;
+        scState.score = 0;
+        scState.correctCount = 0;
+        scState.answered = false;
+        scState.savedCurrentRun = false;
+        scState.lastSavedId = null;
+        scState.results = [];
+
+        showScreen("view-scruples");
+        renderScQuestion();
+      }
+
+      function renderScQuestion() {
+        stopScTimer();
+        var area = byId("sc-game-area");
+        if (!area) return;
+
+        var item = scState.deck[scState.index];
+        if (!item) {
+          renderScSummary();
+          return;
+        }
+
+        scState.answered = false;
+        scState.questionStartMs = Date.now();
+
+        area.innerHTML =
+          "<div class='sc-status-bar'>" +
+            "<span class='sc-status-round'>Card " + (scState.index + 1) + " / " + GAME_CONFIG.scRoundLength + "</span>" +
+            "<span class='sc-status-score' id='sc-score'>Score: " + scState.score + "</span>" +
+          "</div>" +
+          "<div class='sc-timer-wrap'>" +
+            "<div class='sc-timer-meta is-hot' id='sc-timer-meta'>" +
+              "<span id='sc-timer-left'>10.0s</span>" +
+              "<span id='sc-timer-bonus'>x2.0 BONUS</span>" +
+            "</div>" +
+            "<div class='sc-timer-track' aria-hidden='true'>" +
+              "<div class='sc-timer-fill' id='sc-timer-fill'></div>" +
+            "</div>" +
+          "</div>" +
+          "<div class='sc-question-box'>" +
+            "<div class='sc-question-tag'>Scruples Card</div>" +
+            "<div>" + escapeHtml(item.card.q) + "</div>" +
+          "</div>" +
+          "<div class='sc-char-card' data-char='" + item.char.id + "'>" +
+            "<div class='sc-char-label'>Trying to match</div>" +
+            "<div class='sc-char-name'>" + escapeHtml(item.char.name) + "</div>" +
+            "<div class='sc-char-alignment'>" + escapeHtml(item.char.alignment) + "</div>" +
+          "</div>" +
+          "<div class='sc-answer-row'>" +
+            "<button type='button' class='sc-ans-btn is-yes' id='btn-sc-yes'>YES</button>" +
+            "<button type='button' class='sc-ans-btn is-no' id='btn-sc-no'>NO</button>" +
+          "</div>" +
+          "<div id='sc-feedback-slot'></div>";
+
+        byId("btn-sc-yes").addEventListener("click", function () { handleScAnswer("YES"); });
+        byId("btn-sc-no").addEventListener("click", function () { handleScAnswer("NO"); });
+
+        scTimerInterval = window.setInterval(function () {
+          var metaEl = byId("sc-timer-meta");
+          var leftEl = byId("sc-timer-left");
+          var bonusEl = byId("sc-timer-bonus");
+          var fillEl = byId("sc-timer-fill");
+          if (!fillEl || scState.answered) { stopScTimer(); return; }
+
+          var elapsed = (Date.now() - scState.questionStartMs) / 1000;
+          var remaining = Math.max(0, 10 - elapsed);
+          var pct = (remaining / 10) * 100;
+          var mult = getSpeedMultiplier(elapsed);
+
+          if (leftEl) leftEl.textContent = remaining.toFixed(1) + "s";
+          if (bonusEl) bonusEl.textContent = "x" + mult.toFixed(1) + " BONUS";
+          fillEl.style.width = pct.toFixed(1) + "%";
+
+          fillEl.classList.remove("is-mid", "is-low");
+          if (remaining <= 3) fillEl.classList.add("is-low");
+          else if (remaining <= 6) fillEl.classList.add("is-mid");
+
+          if (metaEl) {
+            if (mult > 1.0) metaEl.classList.add("is-hot");
+            else metaEl.classList.remove("is-hot");
+          }
+        }, 80);
+      }
+
+      function handleScAnswer(pick) {
+        if (scState.answered) return;
+        scState.answered = true;
+        stopScTimer();
+
+        var elapsedSec = (Date.now() - scState.questionStartMs) / 1000;
+        var mult = getSpeedMultiplier(elapsedSec);
+        var item = scState.deck[scState.index];
+        var expected = item.card.ans[item.char.id];
+        var isRight = pick === expected;
+        var pts = isRight ? Math.round(100 * mult) : 0;
+
+        if (isRight) {
+          scState.score += pts;
+          scState.correctCount++;
+        }
+
+        scState.results.push({
+          charName: item.char.name,
+          expected: expected,
+          pick: pick,
+          isRight: isRight,
+          pts: pts
+        });
+
+        var scoreEl = byId("sc-score");
+        if (scoreEl) scoreEl.textContent = "Score: " + scState.score;
+
+        var yesBtn = byId("btn-sc-yes");
+        var noBtn = byId("btn-sc-no");
+        if (yesBtn) yesBtn.disabled = true;
+        if (noBtn) noBtn.disabled = true;
+
+        var slot = byId("sc-feedback-slot");
+        if (!slot) return;
+
+        var isLast = scState.index >= GAME_CONFIG.scRoundLength - 1;
+        slot.innerHTML =
+          "<div class='sc-feedback " + (isRight ? "is-right" : "is-wrong") + "'>" +
+            "<div class='sc-feedback-head'>" +
+              (isRight ? ("MATCH! +" + pts + " PTS") : ("NO MATCH — 0 PTS")) +
+            "</div>" +
+            "<div class='sc-feedback-meta'>" +
+              item.char.name + " says <strong>" + expected + "</strong> &middot; " +
+              elapsedSec.toFixed(1) + "s (x" + mult.toFixed(1) + " bonus)" +
+            "</div>" +
+            "<button type='button' class='btn btn-primary' id='btn-sc-next'>" +
+              (isLast ? "See Results -&gt;" : "Next Card -&gt;") +
+            "</button>" +
+          "</div>";
+
+        byId("btn-sc-next").addEventListener("click", function () {
+          scState.index++;
+          renderScQuestion();
+        });
+      }
+
+      function renderScSummary() {
+        stopScTimer();
+        var area = byId("sc-game-area");
+        if (!area) return;
+
+        var initialsHtml = "";
+        if (!scState.savedCurrentRun) {
+          initialsHtml =
+            "<div class='sc-initials-box'>" +
+              "<label class='sc-initials-label' for='sc-name-input'>Enter Name for High Score (Max 6 chars)</label>" +
+              "<div class='sc-initials-row'>" +
+                "<input type='text' id='sc-name-input' class='sc-initials-input' maxlength='6' placeholder='PLAYER' autocomplete='off' />" +
+                "<button type='button' class='btn btn-primary' id='btn-sc-save-score'>Save Score</button>" +
+              "</div>" +
+            "</div>";
+        }
+
+        var rows = "";
+        for (var i = 0; i < scState.results.length; i++) {
+          var r = scState.results[i];
+          rows +=
+            "<tr>" +
+              "<td>" + (i + 1) + "</td>" +
+              "<td>" + escapeHtml(r.charName) + "</td>" +
+              "<td>" + r.pick + "</td>" +
+              "<td>" + r.expected + "</td>" +
+              "<td class='num'>" + (r.isRight ? ("+" + r.pts) : "0") + "</td>" +
+            "</tr>";
+        }
+
+        area.innerHTML =
+          "<h3 class='story-ending-title win'>Round Complete!</h3>" +
+          "<p class='story-path-status'>Final Score: " + scState.score + " pts &middot; " + scState.correctCount + " / 10 Matched</p>" +
+          initialsHtml +
+          "<div class='sc-table-wrap'><table class='sc-table'><thead><tr><th>#</th><th>Char</th><th>You</th><th>Ans</th><th class='num'>Pts</th></tr></thead><tbody>" +
+            rows +
+          "</tbody></table></div>" +
+          "<details class='sc-rules'" + (scState.savedCurrentRun ? " open" : "") + ">" +
+            "<summary>Arcade High Scores</summary>" +
+            "<div class='sc-rules-body'>" +
+              buildScScoreTableHtml(scState.lastSavedId) +
+            "</div>" +
+          "</details>" +
+          "<div class='btn-row' style='margin-top:18px;'>" +
+            "<button type='button' class='btn btn-primary' id='btn-sc-replay'>Play Again</button>" +
+            "<button type='button' class='btn btn-ghost' id='btn-sc-summary-hub'>&lt;- Hub</button>" +
+          "</div>";
+
+        var saveBtn = byId("btn-sc-save-score");
+        var input = byId("sc-name-input");
+        if (saveBtn && input) {
+          var doSave = function () {
+            scState.lastSavedId = addScHighScore(input.value, scState.score, scState.correctCount);
+            scState.savedCurrentRun = true;
+            renderScSummary();
+          };
+          saveBtn.addEventListener("click", doSave);
+          input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              doSave();
+            }
+          });
+        }
+
+        byId("btn-sc-replay").addEventListener("click", startScruples);
+        byId("btn-sc-summary-hub").addEventListener("click", goHub);
+      }
+
+      /* ================================================================
          EVENT BINDING & KEYBOARD SHORTCUTS
          ================================================================ */
       function bindEvents() {
         var sceneHubBtn = byId("btn-scene-hub");
         if (sceneHubBtn) sceneHubBtn.addEventListener("click", goHub);
+
+        var scHubBtn = byId("btn-sc-hub");
+        if (scHubBtn) scHubBtn.addEventListener("click", goHub);
+
+        var hsHubBtn = byId("btn-hs-hub");
+        if (hsHubBtn) hsHubBtn.addEventListener("click", goHub);
+
+        var hsPlayBtn = byId("btn-hs-play");
+        if (hsPlayBtn) hsPlayBtn.addEventListener("click", startScruples);
+
+        var openScBtn = byId("btn-open-scruples");
+        if (openScBtn) openScBtn.addEventListener("click", startScruples);
+
+        var openHsBtn = byId("btn-open-highscores");
+        if (openHsBtn) openHsBtn.addEventListener("click", openHighScores);
 
         var resetBtn = byId("btn-reset");
         if (resetBtn) resetBtn.addEventListener("click", handleResetClick);
@@ -1832,11 +2584,29 @@
 
         document.addEventListener("keydown", function (e) {
           if (e.metaKey || e.ctrlKey || e.altKey) return;
+          var key = String(e.key || "").toLowerCase();
+
+          var hsEl = byId("view-highscores");
+          if (hsEl && hsEl.classList.contains("active")) {
+            if (key === "escape") {
+              e.preventDefault();
+              goHub();
+            }
+            return;
+          }
+
+          var scEl = byId("view-scruples");
+          if (scEl && scEl.classList.contains("active")) {
+            if (key === "escape") {
+              e.preventDefault();
+              goHub();
+            }
+            return;
+          }
+
           var sceneEl = byId("view-scene");
           var sceneActive = sceneEl && sceneEl.classList.contains("active");
           if (!sceneActive) return;
-
-          var key = String(e.key || "").toLowerCase();
 
           if (key === "escape") {
             e.preventDefault();
@@ -1863,10 +2633,7 @@
             e.preventDefault();
             var current = -1;
             for (var i = 0; i < btns.length; i++) {
-              if (btns[i] === document.activeElement) {
-                current = i;
-                break;
-              }
+              if (btns[i] === document.activeElement) { current = i; break; }
             }
             var nextIdx = key === "arrowdown"
               ? (current + 1) % btns.length
@@ -1883,7 +2650,7 @@
 
           var quest = getQuest(state.activeQuestId);
           if (!quest) return;
-          var scene = getCurrentScene(quest);
+          var scene = quest.nodes[state.activeNodeId];
           if (scene && scene.choices[idx]) {
             e.preventDefault();
             handleChoice(scene.choices[idx], activeWrap, idx);
@@ -1892,24 +2659,18 @@
       }
 
       /* ================================================================
-         INIT (DEFENSIVE BOOTSTRAP)
+         INIT
          ================================================================ */
       var booted = false;
-
       function init() {
         if (booted) return;
         booted = true;
-        try { buildAllQuestPaths(); } catch (err) { /* keep hub bootable */ }
-        try { loadState(); } catch (err) { /* ignore storage issues */ }
-        try { bindEvents(); } catch (err) { /* ignore binding issues */ }
-
-        try {
-          renderHub();
-        } catch (err) {
+        try { buildAllQuestPaths(); } catch (err) {}
+        try { loadState(); } catch (err) {}
+        try { bindEvents(); } catch (err) {}
+        try { renderHub(); } catch (err) {
           var grid = byId("quest-grid");
-          if (grid) {
-            grid.textContent = "Could not start the game: " + (err && err.message ? err.message : "unknown error");
-          }
+          if (grid) grid.textContent = "Could not start the game: " + (err && err.message ? err.message : "unknown error");
         }
       }
 
