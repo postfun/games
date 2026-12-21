@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Barone Zone | Games</title>
+  <title>The Barone Zone — Season 5 Adventure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=VT323&family=Workbench&display=swap" rel="stylesheet" />
   <!--
     The Barone Zone: Season 5 Arcade Hub
     1) Scruples — 120 cards × 5 characters = 600 combinations,
-       10-round speed-bonus quiz + 6-char arcade high scores
+       10-round speed-bonus quiz + uncapped arcade high scores
     2) Save Bar One — Choose-Your-Own-Adventure (3 branching mini-quests)
-    3) High Scores — Dedicated screen with blinking color-cycle header
+    3) The Legend of Mike — 16-room pure-ASCII Zelda-style adventure
+       + Catalpa Ave scrolling finale & Rudy Giuliani final boss
+    4) High Scores — Dedicated screen with blinking color-cycle header
     Style: Flat ASCII-inspired 1980s text adventure
     Palette: Royal Indigo, Crimson, Galaxy Cyan, Solar Gold, Nebula Magenta, Ink, Sclera White
   -->
@@ -118,6 +120,11 @@
       67%, 100% { color: var(--magenta); }
     }
 
+    @keyframes crawlRise {
+      0%   { opacity: 0; transform: translateY(34px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
     /* ================================================================
        2. FLAT ASCII TERMINAL FRAME
        ================================================================ */
@@ -129,6 +136,10 @@
 
     .terminal-frame.is-magenta {
       border-color: var(--magenta);
+    }
+
+    .terminal-frame.is-gold {
+      border-color: var(--gold);
     }
 
     .ascii-bar {
@@ -151,6 +162,11 @@
       border-bottom-color: var(--magenta);
     }
 
+    .terminal-frame.is-gold .ascii-bar {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
     .ascii-ribbon {
       height: 4px;
       width: 100%;
@@ -168,8 +184,90 @@
     }
 
     /* ================================================================
-       3. HUB / QUEST SELECT
+       3. HUB / QUEST SELECT (ACCORDION TILES)
        ================================================================ */
+    .hub-game-card {
+      transition: border-color 0.12s ease;
+    }
+
+    .hub-game-toggle {
+      appearance: none;
+      display: block;
+      width: 100%;
+      padding: 20px 22px;
+      text-align: left;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    .hub-game-toggle:hover,
+    .hub-game-toggle:focus-visible {
+      background: rgba(32, 42, 122, 0.55);
+    }
+
+    .hub-game-toggle-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hub-game-toggle .eyebrow {
+      margin-bottom: 6px;
+    }
+
+    .hub-game-toggle .hero-title {
+      margin: 0;
+    }
+
+    .hub-toggle-indicator {
+      flex-shrink: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      user-select: none;
+    }
+
+    .terminal-frame.is-magenta .hub-toggle-indicator {
+      color: var(--magenta);
+    }
+
+    .terminal-frame.is-gold .hub-toggle-indicator {
+      color: var(--gold);
+    }
+
+    .hub-game-toggle:hover .hub-toggle-indicator,
+    .hub-game-toggle:focus-visible .hub-toggle-indicator {
+      color: var(--gold);
+    }
+
+    .hub-game-details {
+      display: none;
+      padding: 0 22px 24px;
+    }
+
+    .hub-game-card.is-expanded .hub-game-details {
+      display: block;
+      animation: screenFade 0.14s ease-out both;
+    }
+
+    .hub-game-details .hero-subtitle {
+      padding-top: 14px;
+      padding-bottom: 18px;
+      border-top: 1px dashed var(--cyan);
+    }
+
+    .terminal-frame.is-magenta .hub-game-details .hero-subtitle {
+      border-top-color: var(--magenta);
+    }
+
+    .terminal-frame.is-gold .hub-game-details .hero-subtitle {
+      border-top-color: var(--gold);
+    }
+
     .hero-header {
       margin-bottom: 22px;
       padding-bottom: 18px;
@@ -178,6 +276,10 @@
 
     .terminal-frame.is-magenta .hero-header {
       border-bottom-color: var(--magenta);
+    }
+
+    .terminal-frame.is-gold .hero-header {
+      border-bottom-color: var(--gold);
     }
 
     .eyebrow {
@@ -190,6 +292,10 @@
 
     .terminal-frame.is-magenta .eyebrow {
       color: var(--magenta);
+    }
+
+    .terminal-frame.is-gold .eyebrow {
+      color: var(--gold);
     }
 
     .eyebrow::before {
@@ -347,14 +453,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px 12px;
       padding-bottom: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       border-bottom: 1px dashed var(--cyan);
     }
 
     .terminal-frame.is-magenta .story-header {
       border-bottom-color: var(--magenta);
+    }
+
+    .terminal-frame.is-gold .story-header {
+      border-bottom-color: var(--gold);
     }
 
     .story-title {
@@ -756,7 +867,6 @@
       padding-left: 18px;
     }
 
-    /* High Score Entry & Table */
     .sc-initials-box {
       padding: 14px;
       margin: 16px 0;
@@ -828,23 +938,283 @@
       font-weight: 700;
     }
 
-    .sc-table tr.is-ellipsis td {
-      text-align: center;
-      color: var(--muted);
-      letter-spacing: 0.25em;
-      padding: 4px 8px;
+    /* =====================================================================
+       6. THE LEGEND OF MIKE — RETRO ASCII ZELDA-STYLE ADVENTURE
+       ===================================================================== */
+    .z-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--gold);
+      background: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
 
-    .sc-rank-callout {
-      margin: 0 0 10px;
-      font-size: 0.88rem;
+    .z-hud-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .z-hud-right { display: flex; align-items: center; gap: 12px; }
+    .z-hearts { color: var(--crimson); letter-spacing: 0.04em; }
+    .z-euray { color: var(--gold); }
+    .z-keys { color: var(--cyan); }
+    .z-room-name { color: var(--magenta); font-size: 0.76rem; text-align: right; }
+
+    .z-minimap {
+      display: grid;
+      grid-template-columns: repeat(6, 8px);
+      grid-template-rows: repeat(4, 7px);
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid rgba(255, 194, 14, 0.5);
+      background: var(--ink);
+    }
+
+    .z-mm-cell { width: 8px; height: 7px; background: transparent; }
+    .z-mm-cell.seen { background: rgba(0, 160, 198, 0.48); }
+    .z-mm-cell.boss { background: rgba(184, 61, 130, 0.65); }
+    .z-mm-cell.shop { background: rgba(255, 194, 14, 0.45); }
+    .z-mm-cell.here { background: var(--gold); animation: cursorBlink 1.1s steps(1, end) infinite; }
+
+    .z-stage-wrap {
+      position: relative;
+      width: 100%;
+      border: 2px solid var(--gold);
+      background: var(--ink);
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255, 194, 14, 0.25);
+    }
+
+    #zelda-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+
+    .z-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 14, 36, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 22px 20px;
+      gap: 12px;
+      z-index: 5;
+      text-align: left;
+      overflow-y: auto;
+    }
+
+    .z-overlay.hidden { display: none; }
+
+    .z-overlay.is-crawl {
+      align-items: center;
+      text-align: center;
+      background: #000000;
+    }
+
+    .z-overlay.is-crawl .z-crawl-eyebrow,
+    .z-overlay.is-crawl .z-crawl-title,
+    .z-overlay.is-crawl .z-crawl-text {
+      animation: crawlRise 0.85s ease-out both;
+    }
+
+    .z-overlay.is-crawl .z-crawl-text {
+      color: var(--gold);
+      font-size: clamp(0.95rem, 3.2vw, 1.18rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .z-crawl-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin: 0;
+    }
+
+    .z-crawl-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 6vw, 2.4rem);
+      font-weight: 400;
+      color: var(--gold);
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    .z-crawl-title.is-win { animation: winCycle 1.6s steps(1, end) infinite; }
+    .z-crawl-title.is-dead { color: var(--crimson); }
+
+    .z-crawl-text {
+      margin: 0;
+      font-size: clamp(0.82rem, 2.4vw, 0.94rem);
+      line-height: 1.58;
+      color: var(--sclera);
+      max-width: 60ch;
+    }
+
+    .z-promo-box {
+      border: 2px dashed var(--gold);
+      background: var(--indigo-deep);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 440px;
+    }
+
+    .z-promo-box.hidden { display: none; }
+
+    .z-promo-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .z-promo-code-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .z-promo-code {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 5vw, 2.1rem);
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .z-promo-sub {
+      font-size: 0.84rem;
+      color: var(--sclera);
+    }
+
+    .z-dialog {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 4;
+      background: rgba(11, 14, 36, 0.96);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 2px var(--ink), 0 0 0 3px var(--cyan);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: screenFade 0.12s ease-out both;
+    }
+
+    .z-dialog.hidden { display: none; }
+    .z-dialog-top { display: flex; align-items: flex-start; gap: 10px; }
+
+    .z-dialog-badge {
+      flex-shrink: 0;
+      padding: 2px 6px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--indigo-deep);
+    }
+
+    .z-dialog-text {
+      margin: 0;
+      font-size: clamp(0.8rem, 2.4vw, 0.92rem);
+      line-height: 1.48;
+      color: var(--sclera);
+    }
+
+    .z-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+    .z-controls-bar {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+    }
+
+    .z-touch-pad {
+      margin-top: 6px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (hover: none), (pointer: coarse), (max-width: 640px) {
+      .z-controls-bar { display: none; }
+      .z-touch-pad { display: flex; }
+    }
+
+    .z-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 4px;
+    }
+
+    .z-action-pad {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 112px;
+    }
+
+    .z-pad-btn {
+      appearance: none;
+      padding: 8px 6px;
+      background: var(--ink);
+      border: 1px solid var(--cyan);
+      color: var(--sclera);
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.05em;
-      color: var(--gold);
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: none;
     }
 
+    .z-pad-btn:active, .z-pad-btn.is-down { background: var(--indigo-bright); border-color: var(--gold); color: var(--gold); }
+    .z-pad-btn.is-atk { border-color: var(--crimson); color: var(--crimson); }
+    .z-pad-btn.is-shd { border-color: var(--gold); color: var(--gold); }
+    .z-pad-btn.is-pie { border-color: var(--magenta); color: var(--magenta); }
+    .z-pad-btn.is-locked { opacity: 0.3; }
+
+    .z-help-body {
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border: 1px dashed rgba(255, 194, 14, 0.5);
+      background: rgba(11, 14, 36, 0.85);
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .z-help-body.hidden { display: none; }
+    .z-help-body strong { color: var(--sclera); }
+
     /* ================================================================
-       6. FLAT ASCII BRACKET BUTTONS & FOOTER
+       7. FLAT ASCII BRACKET BUTTONS & FOOTER
        ================================================================ */
     .btn-row {
       display: flex;
@@ -889,39 +1259,43 @@
     .btn-ghost { color: var(--muted); }
     .btn-ghost:hover, .btn-ghost:focus-visible { background: var(--indigo-bright); border-color: var(--sclera); color: var(--sclera); }
 
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-
     .btn-sm {
       padding: 5px 9px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
     }
 
     .footer-note {
       text-align: center;
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      padding: 4px 10px;
+      padding: 8px 10px 4px;
     }
 
     @media (max-width: 520px) {
       .app-shell { padding: 12px 10px 30px; }
-      .card-body { padding: 18px 14px 20px; }
+      .card-body { padding: 16px 12px 18px; }
+      .hub-game-toggle { padding: 16px 14px; }
+      .hub-game-details { padding: 0 14px 18px; }
       .quest-card { padding: 12px 12px; }
       .sc-answer-row { grid-template-columns: 1fr; }
+      .z-hud { padding: 6px 8px; font-size: 0.72rem; }
+      .z-dialog { left: 6px; right: 6px; bottom: 6px; padding: 9px 10px; }
+      .z-overlay { padding: 14px 12px; gap: 8px; }
+      .z-crawl-text { font-size: 0.78rem; line-height: 1.44; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .story-cursor,
       .story-finale .story-ending-title.win,
       .story-title.blink-colors,
+      .z-crawl-title.is-win,
+      .z-overlay.is-crawl .z-crawl-eyebrow,
+      .z-overlay.is-crawl .z-crawl-title,
+      .z-overlay.is-crawl .z-crawl-text,
+      .z-mm-cell.here,
       .screen.active,
       .story-entry,
       .story-entry.shake,
-      .sc-feedback {
+      .sc-feedback,
+      .z-dialog {
         animation: none !important;
       }
     }
@@ -930,24 +1304,29 @@
 <body>
   <div class="app-shell">
     <!-- ============================================================
-         SCREEN 1: HUB (SCRUPLES + SAVE BAR ONE)
+         SCREEN 1: HUB (SCRUPLES + SAVE BAR ONE + THE LEGEND OF MIKE)
          ============================================================ -->
     <main id="view-hub" class="screen active">
       <!-- GAME 1: SCRUPLES -->
-      <section class="terminal-frame is-magenta">
+      <section class="terminal-frame is-magenta hub-game-card" data-hub-game="scruples">
         <div class="ascii-bar" aria-hidden="true">
           <span>+---[ SCRUPLES ]---</span>
           <span>---+</span>
         </div>
         <div class="ascii-ribbon" aria-hidden="true"></div>
-        <div class="card-body">
-          <div class="hero-header">
-            <div class="eyebrow">Moral Dilemma Speed Quiz</div>
-            <h1 class="hero-title">Scruples</h1>
-            <p class="hero-subtitle">
-              It's the classic game of moral dilemmas. Each round assigns Ray, Robert, Debra, Marie, or Frank one of <strong>120 possible scenarios</strong>. Guess <strong>YES</strong> or <strong>NO</strong> fast for up to a 2.0x <strong>speed baronus</strong>.
-            </p>
+        <button type="button" class="hub-game-toggle" aria-expanded="false" aria-controls="hub-details-scruples">
+          <div class="hub-game-toggle-top">
+            <div>
+              <div class="eyebrow">Moral Dilemma Speed Quiz</div>
+              <h1 class="hero-title">Scruples</h1>
+            </div>
+            <span class="hub-toggle-indicator" aria-hidden="true">[+]</span>
           </div>
+        </button>
+        <div class="hub-game-details" id="hub-details-scruples">
+          <p class="hero-subtitle">
+            It's the classic game of moral dilemmas. Each round assigns Ray, Robert, Debra, Marie, or Frank one of <strong>120 possible scenarios</strong>. Guess <strong>YES</strong> or <strong>NO</strong> fast for up to a 2.0x <strong>speed baronus</strong>.
+          </p>
 
           <div class="hub-meta-row">
             <div class="btn-row">
@@ -962,20 +1341,25 @@
       <div class="hub-spacer" aria-hidden="true"></div>
 
       <!-- GAME 2: SAVE BAR ONE (CYOA) -->
-      <section class="terminal-frame">
+      <section class="terminal-frame hub-game-card" data-hub-game="cyoa">
         <div class="ascii-bar" aria-hidden="true">
           <span>+---[ SAVE BAR ONE ]---</span>
           <span>---+</span>
         </div>
         <div class="ascii-ribbon" aria-hidden="true"></div>
-        <div class="card-body">
-          <div class="hero-header">
-            <div class="eyebrow">Choose Your Own Adventure</div>
-            <h2 class="hero-title">Save Bar One</h2>
-            <p class="hero-subtitle">
-              Guide Adam, Alex, and Mike through three mini-quests to keep <strong>Bar One</strong> standing. Read each scenario and pick a choice—wrong moves end in disaster.
-            </p>
+        <button type="button" class="hub-game-toggle" aria-expanded="false" aria-controls="hub-details-cyoa">
+          <div class="hub-game-toggle-top">
+            <div>
+              <div class="eyebrow">Choose Your Own Adventure</div>
+              <h2 class="hero-title">Save Bar One</h2>
+            </div>
+            <span class="hub-toggle-indicator" aria-hidden="true">[+]</span>
           </div>
+        </button>
+        <div class="hub-game-details" id="hub-details-cyoa">
+          <p class="hero-subtitle" style="margin-bottom:18px;">
+            Guide Adam, Alex, and Mike through three mini-quests to keep <strong>Bar One</strong> standing. Read each scenario and pick a choice—wrong moves end in disaster.
+          </p>
 
           <div class="quest-grid" id="quest-grid">
             <p style="margin:0; font-size:0.9rem; color:var(--muted);">Loading quests...</p>
@@ -985,8 +1369,35 @@
             <span class="hub-hint" id="hub-hint">0 of 3 solved. Finish all 3 hosts to beat the game.</span>
             <div class="hub-actions">
               <button type="button" class="btn btn-ghost btn-sm" id="btn-reset" style="display:none;">Reset Progress</button>
-              <a href="https://postfun.org" class="btn btn-cyan btn-sm">&lt;- Back to postfun.org</a>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="hub-spacer" aria-hidden="true"></div>
+
+      <!-- GAME 3: THE LEGEND OF MIKE -->
+      <section class="terminal-frame is-gold hub-game-card" data-hub-game="zelda">
+        <div class="ascii-bar" aria-hidden="true">
+          <span>+---[ THE LEGEND OF MIKE ]---</span>
+          <span>---+</span>
+        </div>
+        <div class="ascii-ribbon" aria-hidden="true"></div>
+        <button type="button" class="hub-game-toggle" aria-expanded="false" aria-controls="hub-details-zelda">
+          <div class="hub-game-toggle-top">
+            <div>
+              <div class="eyebrow">Top-Down Action Adventure</div>
+              <h2 class="hero-title">The Legend of Mike</h2>
+            </div>
+            <span class="hub-toggle-indicator" aria-hidden="true">[+]</span>
+          </div>
+        </button>
+        <div class="hub-game-details" id="hub-details-zelda">
+          <p class="hero-subtitle">
+            Help Mike escape Bar One after being locked in the walk-in freezer
+          </p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-open-zelda">PLAY</button>
           </div>
         </div>
       </section>
@@ -1013,7 +1424,7 @@
     </section>
 
     <!-- ============================================================
-         SCREEN 3: SCRUPLES (SECONDARY SCREEN)
+         SCREEN 3: SCRUPLES
          ============================================================ -->
     <section id="view-scruples" class="screen">
       <div class="terminal-frame is-magenta">
@@ -1044,7 +1455,7 @@
     </section>
 
     <!-- ============================================================
-         SCREEN 4: HIGH SCORES (DEDICATED SCREEN)
+         SCREEN 4: HIGH SCORES
          ============================================================ -->
     <section id="view-highscores" class="screen">
       <div class="terminal-frame is-magenta">
@@ -1066,8 +1477,112 @@
       </div>
     </section>
 
+    <!-- ============================================================
+         SCREEN 5: THE LEGEND OF MIKE (ASCII ZELDA-STYLE ADVENTURE)
+         ============================================================ -->
+    <section id="view-zelda" class="screen">
+      <div class="terminal-frame is-gold">
+        <div class="ascii-bar" aria-hidden="true">
+          <span>+---[ THE LEGEND OF MIKE ]---</span>
+          <span>---+</span>
+        </div>
+        <div class="ascii-ribbon" aria-hidden="true"></div>
+        <div class="card-body">
+          <div class="story-header">
+            <h2 class="story-title">The Legend of Mike</h2>
+            <div class="btn-row">
+              <button type="button" class="btn btn-cyan btn-sm" id="btn-z-sfx">SFX: ON</button>
+              <button type="button" class="btn btn-cyan btn-sm" id="btn-z-keys" aria-expanded="false">Keys</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-z-restart">Restart</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-z-hub">&lt;- Hub</button>
+            </div>
+          </div>
+
+          <div class="z-help-body hidden" id="z-help-panel">
+            <strong>Move:</strong> WASD / Arrow Keys<br />
+            <strong>Big Knife:</strong> Space / J / Z<br />
+            <strong>Serving Platter Shield:</strong> Hold Shift / K / X<br />
+            <strong>Pie Tin (Boomerang):</strong> E / L / C<br />
+            <strong>OK / Close Dialog:</strong> Enter / Space / J &middot; <strong>Hub:</strong> Esc
+          </div>
+
+          <div class="z-hud">
+            <div class="z-hud-left">
+              <span class="z-hearts" id="z-hearts">HP: ♥♥♥</span>
+              <span class="z-euray" id="z-euray">EURAY: 0</span>
+              <span class="z-keys" id="z-keys">KEYS: 0</span>
+            </div>
+            <div class="z-hud-right">
+              <span class="z-room-name" id="z-room">R1: Freezer</span>
+              <div class="z-minimap" id="z-minimap" aria-label="Map"></div>
+            </div>
+          </div>
+
+          <div class="z-stage-wrap">
+            <canvas id="zelda-canvas" width="576" height="576"></canvas>
+
+            <div class="z-dialog hidden" id="z-dialog" role="dialog" aria-live="polite">
+              <div class="z-dialog-top">
+                <span class="z-dialog-badge" id="z-dialog-badge">ITEM</span>
+                <p class="z-dialog-text" id="z-dialog-text"></p>
+              </div>
+              <div class="z-dialog-actions" id="z-dialog-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-z-dialog-ok">OK -&gt;</button>
+              </div>
+            </div>
+
+            <div class="z-overlay" id="z-overlay">
+              <p class="z-crawl-eyebrow" id="z-overlay-eyebrow">// Bar One · After Hours</p>
+              <h3 class="z-crawl-title" id="z-overlay-title">The Legend of Mike</h3>
+              <p class="z-crawl-text" id="z-overlay-text">
+                After a hectic night of service, Mike goes into Bar One's walk-in freezer to scream his stress out into a veal carcass. The cold calms his nerves, and snacking on the hunk of frozen parmesan in there lulls him to sleep. When he wakes up, he discovers he's locked inside.
+              </p>
+              <div class="z-promo-box hidden" id="z-overlay-extra">
+                <div class="z-promo-label">// BarONlyFaNS Promo Code</div>
+                <div class="z-promo-code-row">
+                  <span class="z-promo-code">BIGWINNER</span>
+                  <button type="button" class="btn btn-cyan btn-sm" id="btn-copy-promo">Copy</button>
+                </div>
+                <div class="z-promo-sub">50% off your first month!</div>
+              </div>
+              <div class="btn-row" id="z-overlay-actions">
+                <button type="button" class="btn btn-primary" id="btn-z-start">Wake Up Mike -&gt;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="z-controls-bar">
+            <div class="btn-row">
+              <button type="button" class="btn btn-danger btn-sm" id="btn-z-atk">Knife [J]</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-z-shd" style="display:none;">Shield [K]</button>
+              <button type="button" class="btn btn-magenta btn-sm" id="btn-z-pie" style="display:none;">Pie Tin [L]</button>
+            </div>
+          </div>
+
+          <div class="z-touch-pad">
+            <div class="z-dpad">
+              <div></div>
+              <button type="button" class="z-pad-btn" data-zdir="up">▲</button>
+              <div></div>
+              <button type="button" class="z-pad-btn" data-zdir="left">◄</button>
+              <div></div>
+              <button type="button" class="z-pad-btn" data-zdir="right">►</button>
+              <div></div>
+              <button type="button" class="z-pad-btn" data-zdir="down">▼</button>
+              <div></div>
+            </div>
+            <div class="z-action-pad">
+              <button type="button" class="z-pad-btn is-atk" id="z-touch-atk">KNIFE</button>
+              <button type="button" class="z-pad-btn is-shd is-locked" id="z-touch-shd">SHIELD</button>
+              <button type="button" class="z-pad-btn is-pie is-locked" id="z-touch-pie">PIE TIN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="footer-note">
-      Progress saves automatically in this browser
+      <a href="https://postfun.org" class="btn btn-cyan btn-sm">&lt;- Back to postfun.org</a>
     </div>
   </div>
 
@@ -1081,7 +1596,6 @@
       var GAME_CONFIG = {
         storageKey: "barone_zone_s5_cyoa_v3",
         scScoresKey: "barone_zone_scruples_scores_v1",
-        scApiUrl: "https://script.google.com/macros/s/AKfycbwbv-wnv8sQzVE3RReO3R1chvenTULWhNFehCi3tLEF2X4ZcSVfIipBUlJEIZxGR3PJbg/exec",
         scRoundLength: 10
       };
 
@@ -1791,8 +2305,35 @@
       }
 
       /* ================================================================
-         HUB RENDER
+         HUB ACCORDION TOGGLING & RENDER
          ================================================================ */
+      function toggleHubGame(targetCard) {
+        var cards = document.querySelectorAll(".hub-game-card");
+        var shouldOpen = !targetCard.classList.contains("is-expanded");
+
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          var isTarget = card === targetCard && shouldOpen;
+          card.classList.toggle("is-expanded", isTarget);
+          var btn = card.querySelector(".hub-game-toggle");
+          var ind = card.querySelector(".hub-toggle-indicator");
+          if (btn) btn.setAttribute("aria-expanded", isTarget ? "true" : "false");
+          if (ind) ind.textContent = isTarget ? "[-]" : "[+]";
+        }
+      }
+
+      function initHubAccordions() {
+        var toggles = document.querySelectorAll(".hub-game-card .hub-game-toggle");
+        for (var i = 0; i < toggles.length; i++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              var card = btn.closest(".hub-game-card");
+              if (card) toggleHubGame(card);
+            });
+          })(toggles[i]);
+        }
+      }
+
       function renderHub() {
         var grid = byId("quest-grid");
         if (!grid) return;
@@ -1982,6 +2523,8 @@
 
       function startQuest(questId) {
         stopTyping(false);
+        stopScTimer();
+        stopZeldaLoop();
         var quest = getQuest(questId);
         if (!quest) return;
         state.activeQuestId = quest.id;
@@ -2189,6 +2732,7 @@
       function goHub() {
         stopTyping(false);
         stopScTimer();
+        stopZeldaLoop();
         renderHub();
         showScreen("view-hub");
       }
@@ -2229,7 +2773,7 @@
       }
 
       /* ================================================================
-         SCRUPLES (10-Round Speed Quiz + Global Arcade High Scores)
+         SCRUPLES (10-Round Speed Quiz + Uncapped Arcade High Scores)
          ================================================================ */
       var scState = {
         deck: [],
@@ -2239,7 +2783,6 @@
         questionStartMs: 0,
         answered: false,
         savedCurrentRun: false,
-        savingCurrentRun: false,
         lastSavedId: null,
         results: []
       };
@@ -2260,29 +2803,12 @@
         return Math.round((2.1 - sec * 0.1) * 10) / 10;
       }
 
-      /* Sanitize leaderboard rows coming from localStorage or the server */
-      function normalizeScScores(list) {
-        if (!Array.isArray(list)) return [];
-        var clean = [];
-        for (var i = 0; i < list.length; i++) {
-          var row = list[i];
-          if (!row || typeof row !== "object") continue;
-          clean.push({
-            id: String(row.id || ("row-" + i)),
-            name: String(row.name || "ANON").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 6) || "ANON",
-            score: Math.max(0, Number(row.score) || 0),
-            correct: Math.max(0, Math.min(GAME_CONFIG.scRoundLength, Number(row.correct) || 0))
-          });
-        }
-        clean.sort(function (a, b) { return b.score - a.score; });
-        return clean;
-      }
-
       function loadScScores() {
         try {
           var raw = window.localStorage.getItem(GAME_CONFIG.scScoresKey);
           if (!raw) return [];
-          return normalizeScScores(JSON.parse(raw));
+          var list = JSON.parse(raw);
+          return Array.isArray(list) ? list : [];
         } catch (err) {
           return [];
         }
@@ -2290,98 +2816,32 @@
 
       function saveScScores(list) {
         try {
-          window.localStorage.setItem(GAME_CONFIG.scScoresKey, JSON.stringify(normalizeScScores(list)));
+          window.localStorage.setItem(GAME_CONFIG.scScoresKey, JSON.stringify(list));
         } catch (err) {}
       }
 
-      /* Pull latest global scores from Google Apps Script, falling back to local cache */
-      function syncScScoresFromServer(callback) {
-        if (!GAME_CONFIG.scApiUrl || !window.fetch) {
-          if (typeof callback === "function") callback(loadScScores());
-          return;
-        }
-        try {
-          window.fetch(GAME_CONFIG.scApiUrl, { method: "GET", redirect: "follow" })
-            .then(function (res) {
-              if (!res.ok) throw new Error("HTTP " + res.status);
-              return res.json();
-            })
-            .then(function (data) {
-              if (data && Array.isArray(data.scores)) {
-                var clean = normalizeScScores(data.scores);
-                saveScScores(clean);
-                renderHubScruplesScores();
-                if (typeof callback === "function") callback(clean);
-              } else if (typeof callback === "function") {
-                callback(loadScScores());
-              }
-            })
-            .catch(function () {
-              if (typeof callback === "function") callback(loadScScores());
-            });
-        } catch (err) {
-          if (typeof callback === "function") callback(loadScScores());
-        }
-      }
-
-      /* Save score locally first for instant fallback, then POST to Google Apps Script */
-      function addScHighScore(name, score, correctCount, callback) {
+      function addScHighScore(name, score, correctCount) {
         var cleanName = String(name || "ANON").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 6);
         if (!cleanName) cleanName = "ANON";
         var id = Date.now() + "-" + Math.floor(Math.random() * 10000);
-        var entry = {
+        var scores = loadScScores();
+        scores.push({
           id: id,
           name: cleanName,
-          score: Math.max(0, Number(score) || 0),
-          correct: Math.max(0, Math.min(GAME_CONFIG.scRoundLength, Number(correctCount) || 0))
-        };
-
-        // Persist locally right away so offline/failed requests still keep the run
-        var localScores = loadScScores();
-        localScores.push(entry);
-        saveScScores(localScores);
-        renderHubScruplesScores();
-
-        var finish = function () {
-          if (typeof callback === "function") callback(id);
-        };
-
-        if (!GAME_CONFIG.scApiUrl || !window.fetch) {
-          window.setTimeout(finish, 0);
-          return id;
-        }
-
-        try {
-          window.fetch(GAME_CONFIG.scApiUrl, {
-            method: "POST",
-            redirect: "follow",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(entry)
-          })
-            .then(function (res) {
-              if (!res.ok) throw new Error("HTTP " + res.status);
-              return res.json();
-            })
-            .then(function (data) {
-              if (data && Array.isArray(data.scores)) {
-                saveScScores(normalizeScScores(data.scores));
-                renderHubScruplesScores();
-              }
-              finish();
-            })
-            .catch(function () {
-              finish();
-            });
-        } catch (err) {
-          finish();
-        }
-
+          score: score,
+          correct: correctCount
+        });
+        scores.sort(function (a, b) { return b.score - a.score; });
+        saveScScores(scores);
         return id;
       }
 
-      function renderScScoreRowHtml(row, rank, highlightId) {
-        var cls = (highlightId && row.id === highlightId) ? " class='is-new'" : "";
-        return "<tr" + cls + "><td>" + rank + "</td><td>" + escapeHtml(row.name) + "</td><td class='num'>" + row.correct + "/10</td><td class='num'>" + row.score + "</td></tr>";
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
       function buildScScoreTableHtml(highlightId) {
@@ -2391,71 +2851,12 @@
         }
         var html = "<div class='sc-table-wrap'><table class='sc-table'><thead><tr><th>#</th><th>Name</th><th class='num'>Hits</th><th class='num'>Score</th></tr></thead><tbody>";
         for (var i = 0; i < scores.length; i++) {
-          html += renderScScoreRowHtml(scores[i], i + 1, highlightId);
+          var row = scores[i];
+          var cls = (highlightId && row.id === highlightId) ? " class='is-new'" : "";
+          html += "<tr" + cls + "><td>" + (i + 1) + "</td><td>" + escapeHtml(row.name) + "</td><td class='num'>" + row.correct + "/10</td><td class='num'>" + row.score + "</td></tr>";
         }
         html += "</tbody></table></div>";
         return html;
-      }
-
-      /* Compact end-of-round leaderboard: top 3, ellipses for gaps, and ±3 around the player */
-      function buildScEndOfRoundHtml(highlightId) {
-        var scores = loadScScores();
-        if (!scores.length) {
-          return "<p style='margin:0; font-size:0.86rem; color:var(--muted);'>No high scores yet. Play a round of Scruples to claim #1.</p>";
-        }
-
-        var playerIdx = -1;
-        if (highlightId) {
-          for (var i = 0; i < scores.length; i++) {
-            if (scores[i].id === highlightId) {
-              playerIdx = i;
-              break;
-            }
-          }
-        }
-
-        var indices = [];
-        var pushUnique = function (idx) {
-          if (idx >= 0 && idx < scores.length && indices.indexOf(idx) === -1) {
-            indices.push(idx);
-          }
-        };
-
-        for (var t = 0; t < Math.min(3, scores.length); t++) {
-          pushUnique(t);
-        }
-        if (playerIdx !== -1) {
-          for (var w = playerIdx - 3; w <= playerIdx + 3; w++) {
-            pushUnique(w);
-          }
-        }
-        indices.sort(function (a, b) { return a - b; });
-
-        var callout = playerIdx !== -1
-          ? "<p class='sc-rank-callout'>You're #" + (playerIdx + 1) + " on the leaderboard!</p>"
-          : "<p style='margin:0 0 8px; font-size:0.82rem; color:var(--muted);'>Save your score above to see where you rank.</p>";
-
-        var html = callout + "<div class='sc-table-wrap'><table class='sc-table'><thead><tr><th>#</th><th>Name</th><th class='num'>Hits</th><th class='num'>Score</th></tr></thead><tbody>";
-        for (var j = 0; j < indices.length; j++) {
-          var idx = indices[j];
-          if (j > 0 && idx > indices[j - 1] + 1) {
-            html += "<tr class='is-ellipsis'><td colspan='4'>...</td></tr>";
-          }
-          html += renderScScoreRowHtml(scores[idx], idx + 1, highlightId);
-        }
-        if (indices.length && indices[indices.length - 1] < scores.length - 1) {
-          html += "<tr class='is-ellipsis'><td colspan='4'>...</td></tr>";
-        }
-        html += "</tbody></table></div>";
-        return html;
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
       }
 
       function renderHubScruplesScores() {
@@ -2471,17 +2872,12 @@
       function openHighScores() {
         stopTyping(false);
         stopScTimer();
+        stopZeldaLoop();
         var body = byId("hs-page-body");
         if (body) {
           body.innerHTML = buildScScoreTableHtml(null);
         }
         showScreen("view-highscores");
-        syncScScoresFromServer(function () {
-          var hsEl = byId("view-highscores");
-          if (body && hsEl && hsEl.classList.contains("active")) {
-            body.innerHTML = buildScScoreTableHtml(null);
-          }
-        });
       }
 
       function shuffle(arr) {
@@ -2498,6 +2894,7 @@
       function startScruples() {
         stopTyping(false);
         stopScTimer();
+        stopZeldaLoop();
         var shuffledCards = shuffle(SCRUPLES_CARDS);
         var chosen = shuffledCards.slice(0, GAME_CONFIG.scRoundLength);
         scState.deck = [];
@@ -2510,7 +2907,6 @@
         scState.correctCount = 0;
         scState.answered = false;
         scState.savedCurrentRun = false;
-        scState.savingCurrentRun = false;
         scState.lastSavedId = null;
         scState.results = [];
 
@@ -2688,7 +3084,7 @@
           "<details class='sc-rules'" + (scState.savedCurrentRun ? " open" : "") + ">" +
             "<summary>High Scores</summary>" +
             "<div class='sc-rules-body'>" +
-              buildScEndOfRoundHtml(scState.lastSavedId) +
+              buildScScoreTableHtml(scState.lastSavedId) +
             "</div>" +
           "</details>" +
           "<div class='btn-row' style='margin-top:18px;'>" +
@@ -2700,17 +3096,9 @@
         var input = byId("sc-name-input");
         if (saveBtn && input) {
           var doSave = function () {
-            if (scState.savingCurrentRun || scState.savedCurrentRun) return;
-            scState.savingCurrentRun = true;
-            saveBtn.disabled = true;
-            input.disabled = true;
-            saveBtn.textContent = "Saving...";
-            scState.lastSavedId = addScHighScore(input.value, scState.score, scState.correctCount, function (savedId) {
-              if (savedId) scState.lastSavedId = savedId;
-              scState.savingCurrentRun = false;
-              scState.savedCurrentRun = true;
-              renderScSummary();
-            });
+            scState.lastSavedId = addScHighScore(input.value, scState.score, scState.correctCount);
+            scState.savedCurrentRun = true;
+            renderScSummary();
           };
           saveBtn.addEventListener("click", doSave);
           input.addEventListener("keydown", function (e) {
@@ -2725,140 +3113,2722 @@
         byId("btn-sc-summary-hub").addEventListener("click", goHub);
       }
 
-      /* ================================================================
-         EVENT BINDING & KEYBOARD SHORTCUTS
-         ================================================================ */
-      function bindEvents() {
-        var sceneHubBtn = byId("btn-scene-hub");
-        if (sceneHubBtn) sceneHubBtn.addEventListener("click", goHub);
+      /* =====================================================================
+         THE LEGEND OF MIKE — 16-ROOM PURE-ASCII ZELDA-STYLE ADVENTURE
+         + CATALPA AVE SCROLLING FINALE & RUDY GIULIANI FINAL BOSS
+         Grid: 12x12 viewport @ 48px/tile = 576x576 (r17 scrolls 36x12)
+         ===================================================================== */
+      var Z_COLS = 12;
+      var Z_ROWS = 12;
+      var Z_TILE = 48;
+      var Z_W = Z_COLS * Z_TILE;
+      var Z_H = Z_ROWS * Z_TILE;
+      var Z_FONT = '"IBM Plex Mono", "Courier New", Courier, monospace';
+      var CATALPA_COLS = 36;
+      var CATALPA_MAX_CAM = (CATALPA_COLS - Z_COLS) * Z_TILE;
 
-        var scHubBtn = byId("btn-sc-hub");
-        if (scHubBtn) scHubBtn.addEventListener("click", goHub);
+      /* 6x4 Minimap layout:
+         Row 0:   [ ] [R12] [R11] [R3]  [R4]  [ ]
+         Row 1: [R16] [R15] [ ]   [R2]  [R1]  [ ]
+         Row 2:  [R9]  [R8] [R6]  [R5]  [R13] [R14]
+         Row 3:   [ ] [R10] [ ]   [R7]  [ ]   [ ]
+      */
+      var Z_MAP_COORDS = {
+        r12: [1, 0], r11: [2, 0], r3:  [3, 0], r4:  [4, 0],
+        r16: [0, 1], r15: [1, 1], r2:  [3, 1], r1:  [4, 1],
+        r9:  [0, 2], r8:  [1, 2], r6:  [2, 2], r5:  [3, 2], r13: [4, 2], r14: [5, 2],
+        r10: [1, 3], r7:  [3, 3]
+      };
 
-        var hsHubBtn = byId("btn-hs-hub");
-        if (hsHubBtn) hsHubBtn.addEventListener("click", goHub);
+      var zCanvas = null;
+      var zCtx = null;
+      var zState = null;
+      var zActive = false;
+      var zRaf = null;
+      var zLastMs = 0;
+      var zKeys = {};
+      var zTouchDir = null;
+      var zTouchShield = false;
+      var zSfxOn = true;
+      var zAudioCtx = null;
 
-        var hsPlayBtn = byId("btn-hs-play");
-        if (hsPlayBtn) hsPlayBtn.addEventListener("click", startScruples);
+      function zEnsureAudio() {
+        if (!zSfxOn) return null;
+        try {
+          if (!zAudioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) zAudioCtx = new AC();
+          }
+          if (zAudioCtx && zAudioCtx.state === "suspended") {
+            zAudioCtx.resume();
+          }
+        } catch (err) {}
+        return zAudioCtx;
+      }
 
-        var openScBtn = byId("btn-open-scruples");
-        if (openScBtn) openScBtn.addEventListener("click", startScruples);
+      function zPlayTone(freq, dur, type, vol, endFreq) {
+        var ctx = zEnsureAudio();
+        if (!ctx) return;
+        try {
+          var now = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = type || "square";
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+          gain.gain.setValueAtTime(vol || 0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (err) {}
+      }
 
-        var openHsBtn = byId("btn-open-highscores");
-        if (openHsBtn) openHsBtn.addEventListener("click", openHighScores);
-
-        var resetBtn = byId("btn-reset");
-        if (resetBtn) resetBtn.addEventListener("click", handleResetClick);
-
-        var viewScene = byId("view-scene");
-        if (viewScene) {
-          viewScene.addEventListener("click", function (e) {
-            if (!typeTimer) return;
-            var tgt = e.target;
-            if (tgt && tgt.closest && tgt.closest("button")) return;
-            stopTyping(true);
+      function zSfx(kind) {
+        if (!zSfxOn) return;
+        if (kind === "slash") zPlayTone(520, 0.07, "sawtooth", 0.045, 190);
+        else if (kind === "hit") zPlayTone(260, 0.08, "square", 0.05, 120);
+        else if (kind === "kill") { zPlayTone(320, 0.09, "square", 0.05, 90); zPlayTone(160, 0.14, "sawtooth", 0.04, 60); }
+        else if (kind === "hurt") zPlayTone(170, 0.16, "sawtooth", 0.06, 75);
+        else if (kind === "coin") { zPlayTone(880, 0.06, "triangle", 0.055, 1180); }
+        else if (kind === "heart") { zPlayTone(660, 0.08, "triangle", 0.055, 990); }
+        else if (kind === "bounce") zPlayTone(480, 0.09, "square", 0.05, 880);
+        else if (kind === "throw") zPlayTone(420, 0.1, "triangle", 0.04, 240);
+        else if (kind === "bat") zPlayTone(280, 0.12, "sawtooth", 0.035, 560);
+        else if (kind === "ring") {
+          zPlayTone(940, 0.08, "square", 0.045, 940);
+          setTimeout(function () { zPlayTone(1180, 0.09, "square", 0.045, 1180); }, 95);
+          setTimeout(function () { zPlayTone(940, 0.08, "square", 0.045, 940); }, 280);
+          setTimeout(function () { zPlayTone(1180, 0.1, "square", 0.045, 1180); }, 375);
+        } else if (kind === "garage") {
+          zPlayTone(95, 0.12, "sawtooth", 0.04, 72);
+        } else if (kind === "protest") {
+          zPlayTone(390 + Math.random() * 140, 0.07, "sawtooth", 0.04, 210);
+        } else if (kind === "siren") {
+          zPlayTone(640, 0.13, "triangle", 0.055, 920);
+          setTimeout(function () { zPlayTone(920, 0.13, "triangle", 0.055, 640); }, 135);
+        } else if (kind === "dye") {
+          zPlayTone(290, 0.11, "sawtooth", 0.045, 130);
+        } else if (kind === "item") {
+          zPlayTone(523, 0.09, "triangle", 0.06, 523);
+          setTimeout(function () { zPlayTone(659, 0.09, "triangle", 0.06, 659); }, 90);
+          setTimeout(function () { zPlayTone(784, 0.16, "triangle", 0.06, 1046); }, 180);
+        } else if (kind === "unlock") {
+          zPlayTone(587, 0.08, "square", 0.05, 587);
+          setTimeout(function () { zPlayTone(880, 0.18, "square", 0.05, 880); }, 90);
+        } else if (kind === "win") {
+          [523, 659, 784, 1046].forEach(function (f, idx) {
+            setTimeout(function () { zPlayTone(f, idx === 3 ? 0.35 : 0.11, "triangle", 0.06, f); }, idx * 115);
           });
         }
+      }
 
-        document.addEventListener("keydown", function (e) {
-          if (e.metaKey || e.ctrlKey || e.altKey) return;
-          var key = String(e.key || "").toLowerCase();
+      function makeEnemy(kind, col, row, extra) {
+        var isBoss = kind === "nonna" || kind === "rudy";
+        var w = kind === "rudy" ? 42 : (isBoss ? 44 : (kind === "cop" ? 34 : 36));
+        var h = kind === "rudy" ? 44 : (isBoss ? 44 : (kind === "cop" ? 36 : 36));
+        var hp = kind === "rudy" ? 24 : (kind === "nonna" ? 5 : (kind === "goth" ? 2 : 1));
+        var en = {
+          kind: kind,
+          x: col * Z_TILE - w / 2,
+          y: row * Z_TILE - h / 2,
+          w: w,
+          h: h,
+          hp: hp,
+          maxHp: hp,
+          vx: 0,
+          vy: 0,
+          flash: 0,
+          kbTimer: 0,
+          dirTimer: 0,
+          hopPhase: Math.random() * 6.28,
+          mode: (extra && extra.mode) || "human",
+          modeTimer: 2.2 + Math.random() * 1.4,
+          patrolDir: 1,
+          cooldown: 1.4,
+          windup: 0,
+          atkState: "idle",
+          atkTimer: 1.0,
+          nextAtkIdx: 0,
+          lungeDx: -1,
+          lungeDy: 0
+        };
+        return en;
+      }
 
-          var hsEl = byId("view-highscores");
-          if (hsEl && hsEl.classList.contains("active")) {
-            if (key === "escape") {
-              e.preventDefault();
-              goHub();
+      function createZeldaState() {
+        return {
+          roomId: "r1",
+          seenRooms: { r1: true },
+          seenPopups: {},
+          streetAmbushDone: false,
+          nonnaDefeated: false,
+          barOnlyBought: false,
+          camX: 0,
+          camTargetX: 0,
+          catalpaPhase: "none",
+          garageAnim: 0,
+          garageSfxTimer: 0,
+          protestTimer: 0,
+          protestSfxTimer: 0,
+          victoryTimer: 0,
+          victoryConfettiTimer: 0,
+          rudyDefeated: false,
+          rudyDownPos: null,
+          dialogOpen: false,
+          dialogCooldown: 0,
+          dialogCb: null,
+          transition: 0,
+          shake: 0,
+          vitoCooldown: 0,
+          doorBumpCd: 0,
+          time: 0,
+          dead: false,
+          won: false,
+          projectiles: [],
+          boomerang: null,
+          particles: [],
+          floatTexts: [],
+          player: {
+            x: 6.0 * Z_TILE - 17,
+            y: 6.0 * Z_TILE - 17,
+            w: 34,
+            h: 34,
+            dir: "down",
+            hp: 6,
+            maxHp: 6,
+            euray: 0,
+            invuln: 0,
+            atkTimer: 0,
+            atkCooldown: 0,
+            hitEnemies: [],
+            shieldHeld: false,
+            btnShield: false,
+            walkPhase: 0,
+            items: {
+              remote: false,
+              knife: false,
+              kitchenKey: false,
+              shield: false,
+              barKey: false,
+              velvetKey: false,
+              pieTin: false
             }
-            return;
-          }
-
-          var scEl = byId("view-scruples");
-          if (scEl && scEl.classList.contains("active")) {
-            if (key === "escape") {
-              e.preventDefault();
-              goHub();
+          },
+          rooms: {
+            r1: {
+              name: "R1: Freezer",
+              style: "freezer",
+              exits: { west: "r2" },
+              locked: { west: "remote" },
+              obstacles: [
+                { c: 2, r: 1, w: 2, h: 2, kind: "veal" },
+                { c: 8, r: 1, w: 3, h: 2, kind: "shelf" },
+                { c: 1, r: 9, w: 3, h: 2, kind: "shelf" },
+                { c: 8, r: 9, w: 2, h: 2, kind: "parm" }
+              ],
+              chest: {
+                c: 5.5, r: 2.2, opened: false, item: "remote", badge: "REMOTE",
+                text: "You found the freezer door opener! This used to open the garage door at Mike's mom's house.",
+                toast: ""
+              },
+              enemies: [],
+              drops: []
+            },
+            r2: {
+              name: "R2: Kitchen 1",
+              style: "kitchen",
+              exits: { east: "r1", north: "r3", south: "r5" },
+              locked: { south: "kitchenKey" },
+              popupOnce: "r2_gd",
+              popupBadge: "ALERT",
+              entryText: "Oh no! The kitchen has been invaded by Gnocchi Docchis. They're stealing all of our pasta. Kill them!",
+              obstacles: [
+                { c: 1, r: 1, w: 2, h: 2, kind: "counter" },
+                { c: 9, r: 1, w: 2, h: 2, kind: "stove" },
+                { c: 1, r: 9, w: 2, h: 2, kind: "counter" },
+                { c: 9, r: 9, w: 2, h: 2, kind: "counter" }
+              ],
+              pickup: {
+                c: 7.4, r: 5.5, collected: false, item: "knife", badge: "WEAPON",
+                text: "You got the big knife! Now you can kill things!",
+                toast: ""
+              },
+              enemies: [
+                makeEnemy("gd", 3.3, 4.9),
+                makeEnemy("gd", 3.7, 7.3)
+              ],
+              drops: []
+            },
+            r3: {
+              name: "R3: Kitchen 2",
+              style: "kitchen",
+              exits: { south: "r2", west: "r11", east: "r4" },
+              locked: {},
+              obstacles: [
+                { c: 1, r: 1, w: 2, h: 2, kind: "stove" },
+                { c: 9, r: 1, w: 2, h: 2, kind: "counter" },
+                { c: 1, r: 9, w: 2, h: 2, kind: "counter" },
+                { c: 9, r: 9, w: 2, h: 2, kind: "potrack" }
+              ],
+              enemies: [
+                makeEnemy("gd", 4.4, 3.6),
+                makeEnemy("gd", 7.4, 3.6),
+                makeEnemy("gd", 5.8, 6.4)
+              ],
+              drops: []
+            },
+            r4: {
+              name: "R4: Kitchen 3",
+              style: "kitchen",
+              exits: { west: "r3" },
+              locked: {},
+              obstacles: [
+                { c: 2, r: 1, w: 8, h: 1, kind: "counter" },
+                { c: 2, r: 10, w: 8, h: 1, kind: "counter" }
+              ],
+              chest: {
+                c: 9.0, r: 5.5, opened: false, item: "kitchenKey", badge: "KEY",
+                text: "You found a small key! Maybe it opens the kitchen door?",
+                toast: ""
+              },
+              enemies: [
+                makeEnemy("gd", 5.0, 3.8),
+                makeEnemy("gd", 7.0, 6.0),
+                makeEnemy("gd", 5.3, 8.0)
+              ],
+              drops: []
+            },
+            r11: {
+              name: "R11: Dish Pit",
+              style: "kitchen",
+              exits: { east: "r3", west: "r12" },
+              locked: {},
+              respawnKind: "gd",
+              respawnSpots: [[4.8, 3.6], [7.2, 3.6], [4.8, 8.2], [7.2, 8.2]],
+              obstacles: [
+                { c: 1, r: 1, w: 3, h: 2, kind: "sink" },
+                { c: 8, r: 1, w: 3, h: 2, kind: "counter" },
+                { c: 1, r: 9, w: 3, h: 2, kind: "potrack" },
+                { c: 8, r: 9, w: 3, h: 2, kind: "counter" }
+              ],
+              enemies: [
+                makeEnemy("gd", 4.8, 3.6),
+                makeEnemy("gd", 7.2, 3.6),
+                makeEnemy("gd", 4.8, 8.2),
+                makeEnemy("gd", 7.2, 8.2)
+              ],
+              drops: []
+            },
+            r12: {
+              name: "R12: Soup Room",
+              style: "kitchen",
+              exits: { east: "r11" },
+              locked: {},
+              respawnKind: "gd",
+              respawnSpots: [[6.8, 3.3], [6.8, 8.7], [3.0, 4.0], [3.0, 7.8]],
+              obstacles: [
+                { c: 1, r: 1, w: 3, h: 2, kind: "stove" },
+                { c: 1, r: 9, w: 3, h: 2, kind: "shelf" },
+                { c: 4, r: 5, w: 2, h: 2, kind: "cauldron" },
+                { c: 8, r: 1, w: 2, h: 1, kind: "counter" },
+                { c: 8, r: 10, w: 2, h: 1, kind: "counter" }
+              ],
+              chest: {
+                c: 1.8, r: 5.5, opened: false, item: "euray", amount: 10, badge: "EURAY",
+                text: "You found 10 Euray!",
+                toast: ""
+              },
+              enemies: [
+                makeEnemy("gd", 6.8, 3.3),
+                makeEnemy("gd", 6.8, 8.7),
+                makeEnemy("gd", 3.0, 4.0),
+                makeEnemy("gd", 3.0, 7.8)
+              ],
+              drops: []
+            },
+            r5: {
+              name: "R5: Dining 1",
+              style: "dining",
+              exits: { north: "r2", west: "r6", south: "r7", east: "r13" },
+              locked: { south: "barKey" },
+              respawnKind: "gd",
+              respawnSpots: [[5.8, 4.4], [7.2, 6.4], [4.5, 6.5]],
+              obstacles: [
+                { c: 2, r: 2, w: 2, h: 2, kind: "table" },
+                { c: 8, r: 2, w: 2, h: 2, kind: "table" },
+                { c: 2, r: 8, w: 2, h: 2, kind: "table" },
+                { c: 8, r: 8, w: 2, h: 2, kind: "table" }
+              ],
+              enemies: [
+                makeEnemy("gd", 5.8, 4.4),
+                makeEnemy("gd", 7.2, 6.4),
+                makeEnemy("gd", 4.5, 6.5)
+              ],
+              drops: []
+            },
+            r6: {
+              name: "R6: Dining 2",
+              style: "dining",
+              exits: { east: "r5", west: "r8" },
+              locked: { west: "velvetKey" },
+              obstacles: [
+                { c: 1, r: 2, w: 2, h: 1, kind: "maitre" },
+                { c: 8, r: 2, w: 2, h: 2, kind: "table" },
+                { c: 8, r: 8, w: 2, h: 2, kind: "table" },
+                { c: 2, r: 9, w: 3, h: 1, kind: "bench" }
+              ],
+              chest: {
+                c: 3.5, r: 2.0, opened: false, item: "shield", badge: "SHIELD",
+                text: "You got the serving platter! This could probably block some damage.",
+                toast: ""
+              },
+              enemies: [],
+              drops: []
+            },
+            r13: {
+              name: "R13: Cakeiseum",
+              style: "dining",
+              exits: { west: "r5", east: "r14" },
+              locked: {},
+              respawnKind: "gd",
+              respawnSpots: [[3.5, 4.0], [8.5, 4.0], [4.5, 8.0], [7.5, 8.0]],
+              obstacles: [
+                { c: 5, r: 2, w: 2, h: 2, kind: "cakeiseum" },
+                { c: 1, r: 1, w: 3, h: 1, kind: "bench" },
+                { c: 8, r: 1, w: 3, h: 1, kind: "bench" },
+                { c: 1, r: 9, w: 2, h: 2, kind: "table" },
+                { c: 9, r: 9, w: 2, h: 2, kind: "table" }
+              ],
+              enemies: [
+                makeEnemy("gd", 3.5, 4.0),
+                makeEnemy("gd", 8.5, 4.0),
+                makeEnemy("gd", 4.5, 8.0),
+                makeEnemy("gd", 7.5, 8.0)
+              ],
+              drops: []
+            },
+            r14: {
+              name: "R14: VIP Booths",
+              style: "dining",
+              exits: { west: "r13" },
+              locked: {},
+              respawnKind: "gd",
+              respawnSpots: [[6.4, 3.0], [6.4, 9.0], [6.6, 5.0], [6.6, 7.0]],
+              obstacles: [
+                { c: 8, r: 1, w: 3, h: 2, kind: "stage" },
+                { c: 8, r: 9, w: 3, h: 2, kind: "table" },
+                { c: 3, r: 2, w: 2, h: 2, kind: "table" },
+                { c: 3, r: 8, w: 2, h: 2, kind: "table" }
+              ],
+              chest: {
+                c: 9.2, r: 5.5, opened: false, item: "barKey", badge: "KEY",
+                text: "You found a small key! Maybe it opens the door to the bar?",
+                toast: ""
+              },
+              enemies: [
+                makeEnemy("gd", 6.4, 3.0),
+                makeEnemy("gd", 6.4, 9.0),
+                makeEnemy("gd", 6.6, 5.0),
+                makeEnemy("gd", 6.6, 7.0)
+              ],
+              drops: []
+            },
+            r7: {
+              name: "R7: The Bar",
+              style: "bar",
+              exits: { north: "r5" },
+              locked: {},
+              popupOnce: "r7_nonna",
+              popupBadge: "BOSS",
+              entryText: "Aunt Nonna! She got into the absinthe again!",
+              obstacles: [
+                { c: 1, r: 7, w: 10, h: 1, kind: "bar" }
+              ],
+              enemies: [
+                makeEnemy("nonna", 6.0, 9.1)
+              ],
+              drops: []
+            },
+            r8: {
+              name: "R8: Street 1",
+              style: "street",
+              exits: { east: "r6", north: "r15", south: "r10", west: "r9" },
+              locked: {},
+              respawnKind: "goth",
+              respawnSpots: [[3.5, 3.3], [3.5, 8.2], [4.9, 5.9]],
+              obstacles: [
+                { c: 2, r: 1, w: 1, h: 1, kind: "lamp" },
+                { c: 9, r: 1, w: 1, h: 1, kind: "lamp" },
+                { c: 2, r: 10, w: 1, h: 1, kind: "lamp" },
+                { c: 9, r: 10, w: 1, h: 1, kind: "lamp" }
+              ],
+              enemies: [],
+              drops: []
+            },
+            r10: {
+              name: "R10: Street 2",
+              style: "street",
+              exits: { north: "r8" },
+              locked: {},
+              respawnKind: "goth",
+              respawnSpots: [[3.4, 4.6], [8.5, 4.6], [6.0, 6.4]],
+              obstacles: [
+                { c: 1, r: 1, w: 2, h: 2, kind: "crate" },
+                { c: 9, r: 1, w: 2, h: 2, kind: "crate" },
+                { c: 1, r: 9, w: 2, h: 2, kind: "lamp" },
+                { c: 9, r: 9, w: 2, h: 2, kind: "lamp" }
+              ],
+              chest: {
+                c: 5.5, r: 8.6, opened: false, item: "pieTin", badge: "BOOMERANG",
+                text: "You found Adam's old pie tin! When you throw it, it comes back to you.",
+                toast: ""
+              },
+              enemies: [
+                makeEnemy("goth", 3.4, 4.6, { mode: "human" }),
+                makeEnemy("goth", 8.5, 4.6, { mode: "bat" }),
+                makeEnemy("goth", 6.0, 6.4, { mode: "human" })
+              ],
+              drops: []
+            },
+            r15: {
+              name: "R15: Fountain",
+              style: "street",
+              exits: { south: "r8", west: "r16" },
+              locked: {},
+              respawnKind: "goth",
+              respawnSpots: [[4.0, 3.4], [8.5, 6.2], [5.8, 6.6], [4.0, 8.2]],
+              obstacles: [
+                { c: 7, r: 2, w: 2, h: 2, kind: "fountain" },
+                { c: 2, r: 1, w: 1, h: 1, kind: "lamp" },
+                { c: 9, r: 9, w: 2, h: 2, kind: "crate" },
+                { c: 1, r: 9, w: 1, h: 1, kind: "lamp" }
+              ],
+              enemies: [
+                makeEnemy("goth", 4.0, 3.4, { mode: "human" }),
+                makeEnemy("goth", 8.5, 6.2, { mode: "bat" }),
+                makeEnemy("goth", 5.8, 6.6, { mode: "human" }),
+                makeEnemy("goth", 4.0, 8.2, { mode: "bat" })
+              ],
+              drops: []
+            },
+            r16: {
+              name: "R16: Cemetery",
+              style: "street",
+              exits: { east: "r15", south: "r9" },
+              locked: {},
+              respawnKind: "goth",
+              respawnSpots: [[4.0, 2.8], [7.0, 2.8], [4.0, 7.2], [7.0, 7.2]],
+              obstacles: [
+                { c: 2, r: 2, w: 1, h: 2, kind: "grave" },
+                { c: 5, r: 2, w: 1, h: 2, kind: "grave" },
+                { c: 8, r: 2, w: 1, h: 2, kind: "grave" },
+                { c: 2, r: 8, w: 1, h: 2, kind: "grave" },
+                { c: 8, r: 8, w: 1, h: 2, kind: "grave" }
+              ],
+              chest: {
+                c: 3.5, r: 5.5, opened: false, item: "euray", amount: 10, badge: "EURAY",
+                text: "You found 10 Euray!",
+                toast: ""
+              },
+              enemies: [
+                makeEnemy("goth", 4.0, 2.8, { mode: "bat" }),
+                makeEnemy("goth", 7.0, 2.8, { mode: "human" }),
+                makeEnemy("goth", 4.0, 7.2, { mode: "human" }),
+                makeEnemy("goth", 7.0, 7.2, { mode: "bat" })
+              ],
+              drops: []
+            },
+            r9: {
+              name: "R9: Street 3",
+              style: "street",
+              exits: { east: "r8", north: "r16" },
+              locked: {},
+              respawnKind: "goth",
+              respawnSpots: [[6.4, 3.6], [6.4, 8.2], [8.2, 5.8]],
+              obstacles: [
+                { c: 1, r: 4, w: 2, h: 4, kind: "vitoCart" },
+                { c: 9, r: 1, w: 2, h: 2, kind: "fountain" },
+                { c: 9, r: 9, w: 2, h: 2, kind: "crate" }
+              ],
+              vendor: { c: 3.25, r: 6.0 },
+              enemies: [
+                makeEnemy("goth", 6.4, 3.6, { mode: "human" }),
+                makeEnemy("goth", 6.4, 8.2, { mode: "bat" }),
+                makeEnemy("goth", 8.2, 5.8, { mode: "human" })
+              ],
+              drops: []
+            },
+            r17: {
+              name: "Catalpa Ave",
+              style: "catalpa",
+              cols: CATALPA_COLS,
+              exits: {},
+              locked: {},
+              obstacles: [
+                { c: 5, r: 1, w: 1, h: 1, kind: "lamp" },
+                { c: 11, r: 1, w: 1, h: 1, kind: "lamp" },
+                { c: 17, r: 1, w: 1, h: 1, kind: "lamp" },
+                { c: 23, r: 1, w: 1, h: 1, kind: "lamp" },
+                { c: 8, r: 10, w: 1, h: 1, kind: "lamp" },
+                { c: 15, r: 10, w: 1, h: 1, kind: "lamp" },
+                { c: 22, r: 10, w: 1, h: 1, kind: "lamp" },
+                { c: 32, r: 1, w: 4, h: 10, kind: "momHouse" }
+              ],
+              enemies: [],
+              drops: []
             }
-            return;
           }
+        };
+      }
 
-          var sceneEl = byId("view-scene");
-          var sceneActive = sceneEl && sceneEl.classList.contains("active");
-          if (!sceneActive) return;
+      function zShowDialog(badge, text, buttons, onDefault) {
+        if (!zState) return;
+        zState.dialogOpen = true;
+        zState.dialogCooldown = 0.2;
+        zState.dialogCb = onDefault || null;
+        zKeys = {};
+        zTouchDir = null;
+        zTouchShield = false;
+        zState.player.btnShield = false;
+        zState.player.shieldHeld = false;
 
-          if (key === "escape") {
-            e.preventDefault();
-            goHub();
-            return;
-          }
+        byId("z-dialog-badge").textContent = badge || "INFO";
+        byId("z-dialog-text").textContent = text;
+        var act = byId("z-dialog-actions");
+        act.innerHTML = "";
+        if (buttons && buttons.length) {
+          buttons.forEach(function (b, idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-sm " + (b.cls || "btn-primary");
+            if (buttons.length === 1 && idx === 0) btn.id = "btn-z-dialog-ok";
+            btn.textContent = b.label;
+            btn.onclick = function () {
+              zCloseDialog();
+              if (b.onClick) b.onClick();
+            };
+            act.appendChild(btn);
+          });
+        } else {
+          var ok = document.createElement("button");
+          ok.type = "button";
+          ok.className = "btn btn-primary btn-sm";
+          ok.id = "btn-z-dialog-ok";
+          ok.textContent = "OK ->";
+          ok.onclick = function () { zCloseDialog(); };
+          act.appendChild(ok);
+        }
+        byId("z-dialog").classList.remove("hidden");
+      }
 
-          if (typeTimer && (key === " " || key === "enter")) {
-            var focusedBtn = document.activeElement && document.activeElement.tagName === "BUTTON";
-            if (!focusedBtn) {
-              e.preventDefault();
-              stopTyping(true);
-              return;
-            }
-          }
+      function zCloseDialog() {
+        if (!zState) return;
+        var cb = zState.dialogCb;
+        zState.dialogOpen = false;
+        zState.dialogCb = null;
+        zState.dialogCooldown = 0.22;
+        byId("z-dialog").classList.add("hidden");
+        if (cb) cb();
+      }
 
-          if (state.ended) return;
-          var activeWrap = byId("active-choices");
-          if (!activeWrap) return;
+      function zSpawnParticles(x, y, color, count, speed) {
+        var glyphs = ["*", "+", ".", "'", "x", "!"];
+        for (var i = 0; i < count; i++) {
+          var ang = Math.random() * Math.PI * 2;
+          var spd = (0.35 + Math.random() * 0.75) * (speed || 105);
+          zState.particles.push({
+            x: x, y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.28 + Math.random() * 0.28,
+            maxLife: 0.56,
+            color: color,
+            ch: glyphs[Math.floor(Math.random() * glyphs.length)],
+            size: 13 + Math.floor(Math.random() * 5)
+          });
+        }
+      }
 
-          if (key === "arrowdown" || key === "arrowup") {
-            var btns = activeWrap.querySelectorAll(".choice-btn");
-            if (!btns.length) return;
-            e.preventDefault();
-            var current = -1;
-            for (var i = 0; i < btns.length; i++) {
-              if (btns[i] === document.activeElement) { current = i; break; }
-            }
-            var nextIdx = key === "arrowdown"
-              ? (current + 1) % btns.length
-              : (current <= 0 ? btns.length - 1 : current - 1);
-            btns[nextIdx].focus();
-            return;
-          }
-
-          var idx = -1;
-          if (key === "1" || key === "a") idx = 0;
-          else if (key === "2" || key === "b") idx = 1;
-          else if (key === "3" || key === "c") idx = 2;
-          if (idx === -1) return;
-
-          var quest = getQuest(state.activeQuestId);
-          if (!quest) return;
-          var scene = quest.nodes[state.activeNodeId];
-          if (scene && scene.choices[idx]) {
-            e.preventDefault();
-            handleChoice(scene.choices[idx], activeWrap, idx);
-          }
+      function zFloatText(x, y, text, color, opts) {
+        opts = opts || {};
+        zState.floatTexts.push({
+          x: x,
+          y: y,
+          text: text,
+          color: color || "#ffc20e",
+          bg: opts.bg || null,
+          life: opts.life || 0.95,
+          rise: opts.rise !== undefined ? opts.rise : 28,
+          siren: Boolean(opts.siren)
         });
       }
 
-      /* ================================================================
-         INIT
-         ================================================================ */
-      var booted = false;
-      function init() {
-        if (booted) return;
-        booted = true;
-        try { buildAllQuestPaths(); } catch (err) {}
-        try { loadState(); } catch (err) {}
-        try { bindEvents(); } catch (err) {}
-        try { renderHub(); } catch (err) {
-          var grid = byId("quest-grid");
-          if (grid) grid.textContent = "Could not start the game: " + (err && err.message ? err.message : "unknown error");
+      function renderZMinimap() {
+        var mm = byId("z-minimap");
+        if (!mm || !zState) return;
+        mm.innerHTML = "";
+        var coordToId = {};
+        Object.keys(Z_MAP_COORDS).forEach(function (id) {
+          var xy = Z_MAP_COORDS[id];
+          coordToId[xy[0] + "," + xy[1]] = id;
+        });
+        for (var r = 0; r < 4; r++) {
+          for (var c = 0; c < 6; c++) {
+            var div = document.createElement("div");
+            div.className = "z-mm-cell";
+            var id = coordToId[c + "," + r];
+            if (id && zState.seenRooms[id]) {
+              if (id === zState.roomId) div.classList.add("here");
+              else if (id === "r7") div.classList.add("boss");
+              else if (id === "r9") div.classList.add("shop");
+              else div.classList.add("seen");
+            }
+            mm.appendChild(div);
+          }
         }
-        try { syncScScoresFromServer(); } catch (err) {}
       }
 
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
-      } else {
-        init();
+      function syncZeldaHud() {
+        if (!zState) return;
+        var p = zState.player;
+        var rm = zState.rooms[zState.roomId];
+        var fullH = Math.floor(p.hp / 2);
+        var halfH = p.hp % 2;
+        var emptyH = Math.max(0, Math.floor(p.maxHp / 2) - fullH - halfH);
+        var hStr = "";
+        for (var i = 0; i < fullH; i++) hStr += "♥";
+        if (halfH) hStr += "♡";
+        for (var j = 0; j < emptyH; j++) hStr += "·";
+
+        var keys = (p.items.kitchenKey ? 1 : 0) + (p.items.barKey ? 1 : 0) + (p.items.velvetKey ? 1 : 0);
+        byId("z-hearts").textContent = "HP: " + hStr + " (" + p.hp + "/" + p.maxHp + ")";
+        byId("z-euray").textContent = "EURAY: " + p.euray;
+        byId("z-keys").textContent = "KEYS: " + keys;
+        byId("z-room").textContent = rm.name;
+
+        byId("btn-z-shd").style.display = p.items.shield ? "inline-flex" : "none";
+        byId("btn-z-pie").style.display = p.items.pieTin ? "inline-flex" : "none";
+        byId("z-touch-shd").classList.toggle("is-locked", !p.items.shield);
+        byId("z-touch-pie").classList.toggle("is-locked", !p.items.pieTin);
+        byId("btn-z-sfx").textContent = zSfxOn ? "SFX: ON" : "SFX: OFF";
+        renderZMinimap();
       }
-      window.addEventListener("load", init);
+
+      function stopZeldaLoop() {
+        zActive = false;
+        zKeys = {};
+        zTouchDir = null;
+        zTouchShield = false;
+        if (zRaf) { cancelAnimationFrame(zRaf); zRaf = null; }
+      }
+
+      function openZelda() {
+        stopTyping(false);
+        stopScTimer();
+        if (!zState) zState = createZeldaState();
+        showScreen("view-zelda");
+        zCanvas = byId("zelda-canvas");
+        zCtx = zCanvas ? zCanvas.getContext("2d") : null;
+        syncZeldaHud();
+        if (!zActive && zCtx) {
+          zActive = true;
+          zLastMs = performance.now();
+          zRaf = requestAnimationFrame(stepZelda);
+        }
+      }
+
+      function setOverlay(mode, eyebrow, title, text, buttons, showPromo) {
+        var ov = byId("z-overlay");
+        ov.classList.remove("hidden", "is-crawl");
+        if (mode === "crawl") ov.classList.add("is-crawl");
+        byId("z-overlay-eyebrow").textContent = eyebrow || "// The Legend of Mike";
+        var tt = byId("z-overlay-title");
+        tt.textContent = title;
+        tt.className = "z-crawl-title" + (mode === "win" ? " is-win" : mode === "dead" ? " is-dead" : "");
+        byId("z-overlay-text").textContent = text;
+        var extra = byId("z-overlay-extra");
+        if (extra) {
+          if (showPromo) extra.classList.remove("hidden");
+          else extra.classList.add("hidden");
+        }
+        var copyBtn = byId("btn-copy-promo");
+        if (copyBtn) copyBtn.textContent = "Copy";
+        var act = byId("z-overlay-actions");
+        act.innerHTML = "";
+        buttons.forEach(function (b) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn " + (b.cls || "btn-primary");
+          btn.textContent = b.label;
+          btn.onclick = b.onClick;
+          act.appendChild(btn);
+        });
+      }
+
+      function restartZelda() {
+        zState = createZeldaState();
+        byId("z-dialog").classList.add("hidden");
+        setOverlay(
+          "intro",
+          "// Bar One · After Hours",
+          "The Legend of Mike",
+          "After a hectic night of service, Mike goes into Bar One's walk-in freezer to scream his stress out into a veal carcass. The cold calms his nerves, and snacking on the hunk of frozen parmesan in there lulls him to sleep. When he wakes up, he discovers he's locked inside.",
+          [{
+            label: "Wake Up Mike ->",
+            cls: "btn-primary",
+            onClick: function () {
+              zEnsureAudio();
+              byId("z-overlay").classList.add("hidden");
+            }
+          }]
+        );
+        syncZeldaHud();
+      }
+
+      function retryCurrentRoom() {
+        if (!zState) return;
+        var p = zState.player;
+        p.hp = p.maxHp;
+        p.invuln = 1.2;
+        zState.dead = false;
+        zState.projectiles = [];
+        zState.boomerang = null;
+
+        if (zState.roomId === "r17") {
+          var cat = zState.rooms.r17;
+          cat.enemies = [makeEnemy("rudy", 30.1, 6.0)];
+          cat.drops = [];
+          zState.garageAnim = 1;
+          zState.rudyDefeated = false;
+          zState.rudyDownPos = null;
+          zState.camX = CATALPA_MAX_CAM;
+          zState.camTargetX = CATALPA_MAX_CAM;
+          zState.catalpaPhase = "fight";
+          p.x = 26.2 * Z_TILE - p.w / 2;
+          p.y = 6.0 * Z_TILE - p.h / 2;
+          p.dir = "right";
+          byId("z-overlay").classList.add("hidden");
+          syncZeldaHud();
+          return;
+        }
+
+        var spawnMap = {
+          r1: [6.0, 6.0], r2: [9.6, 6.0], r3: [6.0, 9.6], r4: [2.2, 6.0],
+          r5: [6.0, 2.2], r6: [9.6, 6.0], r7: [6.0, 2.2], r8: [9.6, 6.0],
+          r9: [9.6, 6.0], r10: [6.0, 2.2], r11: [9.6, 6.0], r12: [9.6, 6.0],
+          r13: [2.2, 6.0], r14: [2.2, 6.0], r15: [6.0, 9.6], r16: [9.6, 6.0]
+        };
+        var sp = spawnMap[zState.roomId] || [6.0, 6.0];
+        p.x = sp[0] * Z_TILE - p.w / 2;
+        p.y = sp[1] * Z_TILE - p.h / 2;
+        byId("z-overlay").classList.add("hidden");
+        syncZeldaHud();
+      }
+
+      function startCatalpaSequence() {
+        var p = zState.player;
+        var cat = zState.rooms.r17;
+        zState.roomId = "r17";
+        zState.camX = 0;
+        zState.camTargetX = 0;
+        zState.catalpaPhase = "walk";
+        zState.garageAnim = 0;
+        zState.garageSfxTimer = 0;
+        zState.protestTimer = 0;
+        zState.victoryTimer = 0;
+        zState.rudyDefeated = false;
+        zState.rudyDownPos = null;
+        zState.projectiles = [];
+        zState.boomerang = null;
+        zState.particles = [];
+        zState.floatTexts = [];
+        zState.transition = 0.25;
+        cat.enemies = [];
+        cat.drops = [];
+
+        p.hp = p.maxHp;
+        p.invuln = 0;
+        p.x = 1.6 * Z_TILE;
+        p.y = 6.0 * Z_TILE - p.h / 2;
+        p.dir = "right";
+        syncZeldaHud();
+
+        setOverlay(
+          "crawl",
+          "// Scene Cut",
+          "Catalpa Ave",
+          "WE CUT TO Mike arriving at his mom's house on Catalpa Ave.",
+          [{
+            label: "Walk East ->",
+            cls: "btn-primary",
+            onClick: function () {
+              zEnsureAudio();
+              byId("z-overlay").classList.add("hidden");
+            }
+          }]
+        );
+      }
+
+      function showVictoryCrawl() {
+        setOverlay(
+          "crawl",
+          "// Final Report",
+          "GIULIANI DEFEATED.",
+          "A WINNER IS MIKE.",
+          [{
+            label: "Continue ->",
+            cls: "btn-primary",
+            onClick: function () {
+              showSuccessScreen();
+            }
+          }]
+        );
+      }
+
+      function showSuccessScreen() {
+        setOverlay(
+          "win",
+          "// BarONlyFaNS Unlocked",
+          "You Win!",
+          "GIULIANI DEFEATED. A WINNER IS MIKE. Mike saved his mom's garage on Catalpa Ave, escaped Bar One, survived the Gnocchi Docchis, Aunt Nonna's absinthe wrath, and the Lynttle Italy Goths—and locked in his BarONlyFaNS subscription!",
+          [{
+            label: "Play Again",
+            cls: "btn-primary",
+            onClick: restartZelda
+          }],
+          true
+        );
+      }
+
+      function isTileBlocked(rm, c, r) {
+        var maxCols = rm.cols || Z_COLS;
+        if (c < 0 || c >= maxCols || r < 0 || r >= Z_ROWS) return true;
+        var p = zState.player;
+        if (c === 0 && (r === 5 || r === 6) && rm.exits.west) {
+          return Boolean(rm.locked.west && !p.items[rm.locked.west]);
+        }
+        if (c === maxCols - 1 && (r === 5 || r === 6) && rm.exits.east) {
+          return Boolean(rm.locked.east && !p.items[rm.locked.east]);
+        }
+        if (r === 0 && (c === 5 || c === 6) && rm.exits.north) {
+          return Boolean(rm.locked.north && !p.items[rm.locked.north]);
+        }
+        if (r === Z_ROWS - 1 && (c === 5 || c === 6) && rm.exits.south) {
+          if (rm.locked.south && !p.items[rm.locked.south]) return true;
+          if (rm.exits.south === "r7" && !p.items.shield) return true;
+          return false;
+        }
+        if (c === 0 || c === maxCols - 1 || r === 0 || r === Z_ROWS - 1) return true;
+        for (var i = 0; i < rm.obstacles.length; i++) {
+          var ob = rm.obstacles[i];
+          if (c >= ob.c && c < ob.c + ob.w && r >= ob.r && r < ob.r + ob.h) return true;
+        }
+        return false;
+      }
+
+      function zCollides(rm, x, y, w, h) {
+        var pad = 3;
+        var c0 = Math.floor((x + pad) / Z_TILE), c1 = Math.floor((x + w - pad) / Z_TILE);
+        var r0 = Math.floor((y + pad) / Z_TILE), r1 = Math.floor((y + h - pad) / Z_TILE);
+        for (var r = r0; r <= r1; r++) {
+          for (var c = c0; c <= c1; c++) {
+            if (isTileBlocked(rm, c, r)) return true;
+          }
+        }
+        return false;
+      }
+
+      function damagePlayer(amt, fromX, fromY) {
+        var p = zState.player;
+        if (p.invuln > 0 || zState.dead || zState.won) return;
+        if (zState.roomId === "r17" && zState.catalpaPhase !== "fight") return;
+        p.hp = Math.max(0, p.hp - amt);
+        p.invuln = 0.95;
+        zState.shake = 0.22;
+        zSfx("hurt");
+        zSpawnParticles(p.x + p.w / 2, p.y + p.h / 2, "#e02727", 10, 140);
+        zFloatText(p.x + p.w / 2, p.y - 12, "-" + amt + " HP", "#e02727");
+        syncZeldaHud();
+        if (p.hp <= 0) {
+          zState.dead = true;
+          var isBoss = zState.roomId === "r17";
+          setOverlay(
+            "dead",
+            isBoss ? "// Stopped & Frisked" : "// Knocked Out",
+            "Game Over",
+            isBoss
+              ? "Rudy Giuliani and his cronies overwhelmed Mike on Catalpa Ave. Retry the boss battle or restart from the freezer!"
+              : "The pasta beasts and Bar One nightlife got the best of Mike. Retry this room with all your gear or restart from the freezer!",
+            [
+              { label: isBoss ? "Retry Boss" : "Retry Room", cls: "btn-primary", onClick: retryCurrentRoom },
+              { label: "Full Restart", cls: "btn-danger", onClick: restartZelda }
+            ]
+          );
+        } else if (fromX !== undefined) {
+          var rm = zState.rooms[zState.roomId];
+          var ang = Math.atan2(p.y + p.h / 2 - fromY, p.x + p.w / 2 - fromX);
+          var nx = p.x + Math.cos(ang) * 24;
+          var ny = p.y + Math.sin(ang) * 24;
+          if (zState.roomId === "r17") nx = Math.max(CATALPA_MAX_CAM + 6, nx);
+          if (!zCollides(rm, nx, p.y, p.w, p.h)) p.x = nx;
+          if (!zCollides(rm, p.x, ny, p.w, p.h)) p.y = ny;
+        }
+      }
+
+      function triggerRudyVictory(rx, ry) {
+        var rm = zState.rooms.r17;
+        zState.rudyDefeated = true;
+        zState.rudyDownPos = { x: rx, y: ry };
+        rm.enemies = [];
+        zState.projectiles = [];
+        zState.boomerang = null;
+        zState.catalpaPhase = "mike_victory";
+        zState.victoryTimer = 2.6;
+        zState.victoryConfettiTimer = 0;
+        zState.shake = 0.35;
+        zSpawnParticles(rx, ry, "#ffc20e", 22, 185);
+        zSpawnParticles(rx, ry, "#d97706", 16, 140);
+        zFloatText(rx, ry - 26, "K.O.!", "#ffc20e", { bg: "#0b0e24", life: 1.4 });
+        zSfx("win");
+      }
+
+      function damageEnemy(rm, idx, dmg, srcX, srcY) {
+        var en = rm.enemies[idx];
+        if (!en) return;
+        en.hp -= dmg;
+        en.flash = 0.16;
+        zState.shake = Math.max(zState.shake, 0.12);
+        var sparkCol = en.kind === "goth" ? "#b83d82"
+          : en.kind === "rudy" ? "#d97706"
+          : en.kind === "cop" ? "#00a0c6"
+          : "#ffc20e";
+        zSpawnParticles(en.x + en.w / 2, en.y + en.h / 2, sparkCol, 8, 125);
+
+        if (en.kind === "rudy") {
+          zFloatText(en.x + en.w / 2, en.y - 14, "-" + dmg, "#ffc20e");
+          if (en.atkState === "idle" || en.atkState === "recovery") {
+            var rAng = Math.atan2(en.y + en.h / 2 - srcY, en.x + en.w / 2 - srcX);
+            en.x = Math.max(CATALPA_MAX_CAM + 14, Math.min(31.8 * Z_TILE - en.w, en.x + Math.cos(rAng) * 10));
+            en.y = Math.max(Z_TILE + 6, Math.min((Z_ROWS - 1) * Z_TILE - en.h - 6, en.y + Math.sin(rAng) * 10));
+          }
+        } else if (en.kind !== "nonna") {
+          var ang = Math.atan2(en.y + en.h / 2 - srcY, en.x + en.w / 2 - srcX);
+          en.vx = Math.cos(ang) * 260;
+          en.vy = Math.sin(ang) * 260;
+          en.kbTimer = 0.15;
+        }
+
+        if (en.hp <= 0) {
+          var ex = en.x + en.w / 2, ey = en.y + en.h / 2, kind = en.kind;
+          rm.enemies.splice(idx, 1);
+          if (rm.respawnKind && rm.enemies.length === 0) {
+            rm.clearedEntries = 0;
+          }
+          zSfx("kill");
+          zSpawnParticles(ex, ey, kind === "nonna" ? "#ffc20e" : "#f4f5fb", 16, 170);
+          if (kind === "rudy") {
+            triggerRudyVictory(ex, ey);
+            return;
+          } else if (kind === "nonna") {
+            zState.nonnaDefeated = true;
+            rm.drops.push({ kind: "velvetKey", x: 6.0 * Z_TILE, y: 5.5 * Z_TILE, bob: 0 });
+            zFloatText(ex, ey - 14, "K.O.!", "#ffc20e");
+          } else if (kind === "cop") {
+            if (zState.player.hp < zState.player.maxHp && Math.random() < 0.48) {
+              rm.drops.push({ kind: "heart", val: 2, x: ex, y: ey, bob: 0 });
+            }
+          } else {
+            var eurayVal = (kind === "goth") ? 3 : 2;
+            rm.drops.push({ kind: "euray", val: eurayVal, x: ex, y: ey, bob: 0 });
+            if (zState.player.hp < zState.player.maxHp && Math.random() < 0.52) {
+              rm.drops.push({ kind: "heart", val: 2, x: ex + 18, y: ey + 8, bob: 1.5 });
+            } else if (Math.random() < 0.28) {
+              rm.drops.push({ kind: "heart", val: 2, x: ex - 16, y: ey + 6, bob: 2 });
+            }
+          }
+        } else {
+          zSfx("hit");
+        }
+      }
+
+      function zAttackKnife() {
+        if (!zState || zState.won || zState.dead) return;
+        if (zState.dialogOpen) { if (zState.dialogCooldown <= 0) zCloseDialog(); return; }
+        if (!byId("z-overlay").classList.contains("hidden")) return;
+        if (zState.roomId === "r17" && zState.catalpaPhase !== "walk" && zState.catalpaPhase !== "fight") return;
+        var p = zState.player;
+        if (!p.items.knife) {
+          zFloatText(p.x + p.w / 2, p.y - 16, "NEED KNIFE!", "#ffc20e");
+          return;
+        }
+        if (p.atkCooldown > 0) return;
+        p.atkTimer = 0.22;
+        p.atkCooldown = 0.28;
+        p.hitEnemies = [];
+        zSfx("slash");
+        checkKnifeHits();
+      }
+
+      function checkKnifeHits() {
+        var p = zState.player;
+        var rm = zState.rooms[zState.roomId];
+        var cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+        var hx = cx + (p.dir === "left" ? -42 : p.dir === "right" ? 42 : 0);
+        var hy = cy + (p.dir === "up" ? -42 : p.dir === "down" ? 42 : 0);
+        for (var i = rm.enemies.length - 1; i >= 0; i--) {
+          var en = rm.enemies[i];
+          if (en.kind === "nonna" || p.hitEnemies.indexOf(en) !== -1) continue;
+          var ex = en.x + en.w / 2, ey = en.y + en.h / 2;
+          if (Math.hypot(ex - hx, ey - hy) < 54) {
+            p.hitEnemies.push(en);
+            damageEnemy(rm, i, 1, cx, cy);
+            if (zState.catalpaPhase === "mike_victory") break;
+          }
+        }
+      }
+
+      function zThrowPieTin() {
+        if (!zState || zState.won || zState.dead || zState.dialogOpen) return;
+        if (!byId("z-overlay").classList.contains("hidden")) return;
+        if (zState.roomId === "r17" && zState.catalpaPhase !== "walk" && zState.catalpaPhase !== "fight") return;
+        var p = zState.player;
+        if (!p.items.pieTin || zState.boomerang) return;
+        var dx = p.dir === "left" ? -1 : p.dir === "right" ? 1 : 0;
+        var dy = p.dir === "up" ? -1 : p.dir === "down" ? 1 : 0;
+        if (!dx && !dy) dy = 1;
+        zState.boomerang = {
+          x: p.x + p.w / 2,
+          y: p.y + p.h / 2,
+          dx: dx, dy: dy,
+          dist: 0,
+          maxDist: 260,
+          returning: false,
+          spin: 0,
+          hitSet: []
+        };
+        zSfx("throw");
+      }
+
+      function enterRoom(nextId, dir) {
+        var p = zState.player;
+        zState.roomId = nextId;
+        zState.seenRooms[nextId] = true;
+        zState.camX = 0;
+        zState.camTargetX = 0;
+        zState.projectiles = [];
+        zState.boomerang = null;
+        zState.transition = 0.22;
+        zState.vitoCooldown = 0;
+
+        if (dir === "west") { p.x = (Z_COLS - 2.15) * Z_TILE - p.w / 2; p.y = 6.0 * Z_TILE - p.h / 2; p.dir = "left"; }
+        if (dir === "east") { p.x = 2.15 * Z_TILE - p.w / 2; p.y = 6.0 * Z_TILE - p.h / 2; p.dir = "right"; }
+        if (dir === "north") { p.x = 6.0 * Z_TILE - p.w / 2; p.y = (Z_ROWS - 2.15) * Z_TILE - p.h / 2; p.dir = "up"; }
+        if (dir === "south") { p.x = 6.0 * Z_TILE - p.w / 2; p.y = 2.15 * Z_TILE - p.h / 2; p.dir = "down"; }
+
+        var rm = zState.rooms[nextId];
+        if (rm.respawnKind && rm.enemies.length === 0 && p.euray < 100 && (nextId !== "r8" || zState.streetAmbushDone)) {
+          rm.clearedEntries = (rm.clearedEntries || 0) + 1;
+          if (rm.clearedEntries >= 3) {
+            rm.clearedEntries = 0;
+            rm.respawnSpots.forEach(function (sp) {
+              rm.enemies.push(makeEnemy(rm.respawnKind, sp[0], sp[1], { mode: Math.random() < 0.4 ? "bat" : "human" }));
+            });
+          }
+        }
+
+        syncZeldaHud();
+        if (rm.popupOnce && !zState.seenPopups[rm.popupOnce]) {
+          zState.seenPopups[rm.popupOnce] = true;
+          zShowDialog(rm.popupBadge || "ALERT", rm.entryText);
+        }
+      }
+
+      function openVitoShop() {
+        var p = zState.player;
+        if (p.euray >= 100) {
+          zShowDialog("VITO", "Yo! Want a subscription to BarONlyFaNS? Just 100 Euray, my friend.", [
+            {
+              label: "Keep Exploring", cls: "btn-ghost",
+              onClick: function () { zState.vitoCooldown = 2.0; }
+            },
+            {
+              label: "Buy (100 Euray)", cls: "btn-primary",
+              onClick: function () {
+                p.euray -= 100;
+                zState.barOnlyBought = true;
+                syncZeldaHud();
+                zSfx("ring");
+                zShowDialog(
+                  "PHONE CALL",
+                  "*RING! RING!* Just as Mike goes to buy BarONlyFaNS, his cell phone buzzes! It's his mom: \"Mikey, I can't find the remote—can you come over and open the garage door for me?\"",
+                  [{
+                    label: "Go to Mom's House ->",
+                    cls: "btn-primary",
+                    onClick: function () {
+                      startCatalpaSequence();
+                    }
+                  }]
+                );
+              }
+            }
+          ]);
+        } else {
+          zState.vitoCooldown = 2.2;
+          zShowDialog("VITO", "BarONlyFaNS costs 100 Euray! You have " + p.euray + ". Go whack some Goths or Gnocchi Docchis (or raid the side rooms) for more Euray!");
+        }
+      }
+
+      function updateRudy(rm, en, dt, mx, my) {
+        var ex = en.x + en.w / 2;
+        var ey = en.y + en.h / 2;
+        en.atkTimer -= dt;
+
+        if (en.atkState === "stunned") {
+          en.x = Math.max(CATALPA_MAX_CAM + 14, Math.min(31.8 * Z_TILE - en.w, en.x + en.vx * dt));
+          en.vx *= 0.88;
+          if (en.atkTimer <= 0) {
+            en.atkState = "recovery";
+            en.atkTimer = 0.65;
+          }
+          return;
+        }
+
+        if (en.atkState === "idle") {
+          var targetX = 29.8 * Z_TILE - en.w / 2;
+          var targetY = Math.max(Z_TILE + 16, Math.min((Z_ROWS - 1) * Z_TILE - en.h - 16, my - en.h / 2));
+          en.x += (targetX - en.x) * Math.min(1, dt * 1.6);
+          en.y += (targetY - en.y) * Math.min(1, dt * 1.9);
+
+          if (en.atkTimer <= 0) {
+            var atkIdx = en.nextAtkIdx % 3;
+            en.nextAtkIdx = (en.nextAtkIdx + 1) % 3;
+            var activeCops = rm.enemies.filter(function (e) { return e.kind === "cop"; }).length;
+            if (atkIdx === 2 && activeCops >= 2) atkIdx = 0;
+
+            if (atkIdx === 0) {
+              en.atkState = "dye_windup";
+              en.atkTimer = 0.52;
+              en.windup = 1;
+              zSfx("dye");
+              zFloatText(ex, ey - 32, "DYE MIKE!", "#f59e0b", { bg: "#0b0e24", life: 1.05, rise: 18 });
+              zSpawnParticles(ex, ey - 16, "#b45309", 8, 70);
+            } else if (atkIdx === 1) {
+              en.atkState = "melee_windup";
+              en.atkTimer = 0.5;
+              en.windup = 2;
+              var ang = Math.atan2(my - ey, mx - ex);
+              en.lungeDx = Math.cos(ang);
+              en.lungeDy = Math.sin(ang);
+              zPlayTone(220, 0.14, "sawtooth", 0.045, 340);
+            } else {
+              en.atkState = "cops_windup";
+              en.atkTimer = 0.55;
+              en.windup = 3;
+              zSfx("siren");
+              zFloatText(ex, ey - 32, "STOP AND FRISK!", "#00a0c6", { bg: "#0b0e24", life: 1.25, rise: 18, siren: true });
+            }
+          }
+          return;
+        }
+
+        if (en.atkState === "dye_windup") {
+          if (en.atkTimer <= 0) {
+            en.windup = 0;
+            var baseAng = Math.atan2(my - ey, mx - ex);
+            var spreads = [-0.28, 0, 0.28];
+            for (var s = 0; s < spreads.length; s++) {
+              var a = baseAng + spreads[s];
+              zState.projectiles.push({
+                kind: "dye",
+                x: ex - 10,
+                y: ey - 6,
+                vx: Math.cos(a) * 215,
+                vy: Math.sin(a) * 215,
+                spin: s * 0.7,
+                bounced: false
+              });
+            }
+            zSfx("dye");
+            en.atkState = "recovery";
+            en.atkTimer = 1.05;
+          }
+          return;
+        }
+
+        if (en.atkState === "melee_windup") {
+          if (en.atkTimer <= 0) {
+            en.atkState = "melee_lunge";
+            en.atkTimer = 0.52;
+            zPlayTone(190, 0.18, "sawtooth", 0.05, 95);
+          }
+          return;
+        }
+
+        if (en.atkState === "melee_lunge") {
+          var lSpd = 320;
+          var nx = en.x + en.lungeDx * lSpd * dt;
+          var ny = en.y + en.lungeDy * lSpd * dt;
+          en.x = Math.max(CATALPA_MAX_CAM + 14, Math.min(31.8 * Z_TILE - en.w, nx));
+          en.y = Math.max(Z_TILE + 6, Math.min((Z_ROWS - 1) * Z_TILE - en.h - 6, ny));
+          if (Math.random() < 0.45) {
+            zSpawnParticles(en.x + en.w / 2, en.y + en.h / 2, "#b45309", 1, 40);
+          }
+          if (en.atkTimer <= 0) {
+            en.windup = 0;
+            en.atkState = "recovery";
+            en.atkTimer = 0.85;
+          }
+          return;
+        }
+
+        if (en.atkState === "cops_windup") {
+          if (en.atkTimer <= 0) {
+            en.windup = 0;
+            var curCops = rm.enemies.filter(function (e) { return e.kind === "cop"; }).length;
+            var toSpawn = Math.max(0, 2 - curCops);
+            var copSpots = [[24.8, 2.1], [24.8, 9.9]];
+            for (var c = 0; c < toSpawn; c++) {
+              var sp = copSpots[c % copSpots.length];
+              rm.enemies.push(makeEnemy("cop", sp[0], sp[1]));
+              zSpawnParticles(sp[0] * Z_TILE, sp[1] * Z_TILE, "#00a0c6", 9, 110);
+              zSpawnParticles(sp[0] * Z_TILE, sp[1] * Z_TILE, "#e02727", 9, 110);
+            }
+            en.atkState = "recovery";
+            en.atkTimer = 1.15;
+          }
+          return;
+        }
+
+        if (en.atkState === "recovery") {
+          en.windup = 0;
+          var rx = 29.8 * Z_TILE - en.w / 2;
+          en.x += (rx - en.x) * Math.min(1, dt * 1.4);
+          if (en.atkTimer <= 0) {
+            en.atkState = "idle";
+            en.atkTimer = 0.95;
+          }
+        }
+      }
+
+      function updateZelda(dt) {
+        zState.time += dt;
+        if (zState.transition > 0) zState.transition = Math.max(0, zState.transition - dt);
+        if (zState.shake > 0) zState.shake = Math.max(0, zState.shake - dt);
+        if (zState.dialogCooldown > 0) zState.dialogCooldown = Math.max(0, zState.dialogCooldown - dt);
+        if (zState.vitoCooldown > 0) zState.vitoCooldown = Math.max(0, zState.vitoCooldown - dt);
+        if (zState.doorBumpCd > 0) zState.doorBumpCd = Math.max(0, zState.doorBumpCd - dt);
+
+        var p = zState.player;
+        var rm = zState.rooms[zState.roomId];
+        if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+        if (p.atkTimer > 0) { p.atkTimer = Math.max(0, p.atkTimer - dt); checkKnifeHits(); }
+        if (p.atkCooldown > 0) p.atkCooldown = Math.max(0, p.atkCooldown - dt);
+
+        for (var pt = zState.particles.length - 1; pt >= 0; pt--) {
+          var par = zState.particles[pt];
+          par.x += par.vx * dt; par.y += par.vy * dt;
+          par.vx *= 0.92; par.vy *= 0.92;
+          par.life -= dt;
+          if (par.life <= 0) zState.particles.splice(pt, 1);
+        }
+        for (var ft = zState.floatTexts.length - 1; ft >= 0; ft--) {
+          var ftx = zState.floatTexts[ft];
+          ftx.y -= ftx.rise * dt; ftx.life -= dt;
+          if (ftx.life <= 0) zState.floatTexts.splice(ft, 1);
+        }
+
+        if (zState.roomId === "r17") {
+          zState.camX += (zState.camTargetX - zState.camX) * Math.min(1, dt * 6);
+          if (Math.abs(zState.camTargetX - zState.camX) < 0.8) zState.camX = zState.camTargetX;
+        } else {
+          zState.camX = 0;
+          zState.camTargetX = 0;
+        }
+
+        if (zState.dialogOpen || zState.dead || zState.won) return;
+
+        /* Cutscene phases on Catalpa Ave */
+        if (zState.roomId === "r17" && zState.catalpaPhase !== "walk" && zState.catalpaPhase !== "fight") {
+          zState.camTargetX = CATALPA_MAX_CAM;
+
+          if (zState.catalpaPhase === "garage_open") {
+            zState.garageAnim = Math.min(1, zState.garageAnim + dt / 1.55);
+            zState.garageSfxTimer -= dt;
+            zState.shake = 0.06;
+            if (zState.garageSfxTimer <= 0) {
+              zState.garageSfxTimer = 0.16;
+              zSfx("garage");
+            }
+            if (zState.garageAnim >= 1) {
+              rm.enemies = [makeEnemy("rudy", 33.2, 6.0)];
+              zState.catalpaPhase = "rudy_walk";
+            }
+            return;
+          }
+
+          if (zState.catalpaPhase === "rudy_walk") {
+            p.dir = "right";
+            var desiredMikeX = 27.2 * Z_TILE - p.w / 2;
+            if (p.x > desiredMikeX) {
+              p.x = Math.max(desiredMikeX, p.x - 130 * dt);
+              p.walkPhase += dt * 10;
+            }
+            var rudy = rm.enemies[0];
+            if (rudy) {
+              var stopX = 29.8 * Z_TILE - rudy.w / 2;
+              rudy.x = Math.max(stopX, rudy.x - 95 * dt);
+              rudy.hopPhase += dt * 8;
+              if (rudy.x <= stopX + 1) {
+                zState.catalpaPhase = "rudy_intro";
+                zShowDialog(
+                  "RUDY",
+                  "Mikey! It's me, Rudy! How's my favorite stepson? I'm here to get back together with your mom.",
+                  null,
+                  function () {
+                    zState.catalpaPhase = "mike_protest";
+                    zState.protestTimer = 1.65;
+                    zState.protestSfxTimer = 0;
+                  }
+                );
+              }
+            }
+            return;
+          }
+
+          if (zState.catalpaPhase === "mike_protest") {
+            p.dir = "right";
+            zState.protestTimer -= dt;
+            zState.protestSfxTimer -= dt;
+            if (zState.protestSfxTimer <= 0) {
+              zState.protestSfxTimer = 0.16;
+              zSfx("protest");
+              var angSyms = ["#!", "?!", "%*!", "@#!", "!!"];
+              var sym = angSyms[Math.floor(Math.random() * angSyms.length)];
+              zFloatText(
+                p.x + p.w / 2 + (Math.random() - 0.5) * 32,
+                p.y - 16,
+                sym,
+                Math.random() < 0.5 ? "#e02727" : "#ffc20e",
+                { life: 0.48, rise: 42 }
+              );
+              zSpawnParticles(p.x + p.w / 2, p.y - 4, "#e02727", 3, 75);
+            }
+            if (zState.protestTimer <= 0) {
+              zState.catalpaPhase = "rudy_challenge";
+              zShowDialog(
+                "RUDY",
+                "What?! You FORBID it? Well, Mikey, just try and stop me!",
+                null,
+                function () {
+                  zState.catalpaPhase = "fight";
+                  var boss = rm.enemies[0];
+                  if (boss) {
+                    boss.atkState = "idle";
+                    boss.atkTimer = 0.9;
+                    boss.nextAtkIdx = 0;
+                  }
+                }
+              );
+            }
+            return;
+          }
+
+          if (zState.catalpaPhase === "mike_victory") {
+            zState.victoryTimer -= dt;
+            zState.victoryConfettiTimer -= dt;
+            if (zState.victoryConfettiTimer <= 0) {
+              zState.victoryConfettiTimer = 0.16;
+              var cols = ["#ffc20e", "#00a0c6", "#b83d82", "#e02727", "#f4f5fb"];
+              zSpawnParticles(
+                CATALPA_MAX_CAM + 60 + Math.random() * (Z_W - 180),
+                80 + Math.random() * 280,
+                cols[Math.floor(Math.random() * cols.length)],
+                7,
+                115
+              );
+            }
+            if (zState.victoryTimer <= 0) {
+              zState.catalpaPhase = "done";
+              zState.won = true;
+              showVictoryCrawl();
+            }
+            return;
+          }
+
+          return;
+        }
+
+        p.shieldHeld = Boolean(p.items.shield && (zKeys["shift"] || zKeys["k"] || zKeys["x"] || zTouchShield || p.btnShield));
+
+        var dx = 0, dy = 0;
+        if (zKeys["arrowup"] || zKeys["w"] || zTouchDir === "up") dy -= 1;
+        if (zKeys["arrowdown"] || zKeys["s"] || zTouchDir === "down") dy += 1;
+        if (zKeys["arrowleft"] || zKeys["a"] || zTouchDir === "left") dx -= 1;
+        if (zKeys["arrowright"] || zKeys["d"] || zTouchDir === "right") dx += 1;
+
+        if (dx || dy) {
+          var len = Math.hypot(dx, dy); dx /= len; dy /= len;
+          p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+          var spd = p.shieldHeld ? 132 : 205;
+          var nx = p.x + dx * spd * dt;
+          var ny = p.y + dy * spd * dt;
+          if (zState.roomId === "r17" && zState.catalpaPhase === "fight") {
+            nx = Math.max(CATALPA_MAX_CAM + 6, nx);
+          }
+          if (!zCollides(rm, nx, p.y, p.w, p.h)) p.x = nx;
+          if (!zCollides(rm, p.x, ny, p.w, p.h)) p.y = ny;
+          p.walkPhase += dt * (p.shieldHeld ? 7 : 12);
+        }
+
+        var mx = p.x + p.w / 2, my = p.y + p.h / 2;
+
+        if (zState.roomId === "r17" && zState.catalpaPhase === "walk") {
+          zState.camTargetX = Math.max(0, Math.min(CATALPA_MAX_CAM, mx - Z_W * 0.44));
+          if (mx >= 28.5 * Z_TILE) {
+            zState.camTargetX = CATALPA_MAX_CAM;
+            zState.catalpaPhase = "garage_popup";
+            p.dir = "right";
+            zShowDialog(
+              "GARAGE",
+              "That's odd...the garage door is opening!",
+              null,
+              function () {
+                zState.catalpaPhase = "garage_open";
+                zState.garageAnim = 0;
+                zState.garageSfxTimer = 0;
+              }
+            );
+            return;
+          }
+        }
+
+        if (zState.roomId === "r8" && !zState.streetAmbushDone && mx < 8.0 * Z_TILE) {
+          zState.streetAmbushDone = true;
+          var spots = [[2.5, 3.3], [2.5, 8.2], [4.9, 5.9]];
+          spots.forEach(function (sp) {
+            rm.enemies.push(makeEnemy("goth", sp[0], sp[1], { mode: Math.random() < 0.4 ? "bat" : "human" }));
+            zSpawnParticles(sp[0] * Z_TILE, sp[1] * Z_TILE, "#b83d82", 14, 130);
+          });
+          zSfx("bat");
+          zShowDialog("AMBUSH", "Goths are terrorizing Lynttle Italy! Better put a stop to this.");
+          return;
+        }
+
+        if (rm.exits.west && p.x <= 0.35 * Z_TILE && my >= 4.7 * Z_TILE && my <= 7.3 * Z_TILE) {
+          if (!rm.locked.west || p.items[rm.locked.west]) { enterRoom(rm.exits.west, "west"); return; }
+        } else if (rm.exits.east && p.x + p.w >= Z_W - 0.35 * Z_TILE && my >= 4.7 * Z_TILE && my <= 7.3 * Z_TILE) {
+          if (!rm.locked.east || p.items[rm.locked.east]) { enterRoom(rm.exits.east, "east"); return; }
+        } else if (rm.exits.north && p.y <= 0.35 * Z_TILE && mx >= 4.7 * Z_TILE && mx <= 7.3 * Z_TILE) {
+          if (!rm.locked.north || p.items[rm.locked.north]) { enterRoom(rm.exits.north, "north"); return; }
+        } else if (rm.exits.south && p.y + p.h >= Z_H - 0.35 * Z_TILE && mx >= 4.7 * Z_TILE && mx <= 7.3 * Z_TILE) {
+          var sOk = (!rm.locked.south || p.items[rm.locked.south]) && (rm.exits.south !== "r7" || p.items.shield);
+          if (sOk) { enterRoom(rm.exits.south, "south"); return; }
+        }
+
+        if (zState.doorBumpCd <= 0) {
+          var fx = Math.max(96, Math.min(Z_W - 96, mx));
+          if (rm.locked.west && !p.items[rm.locked.west] && p.x <= Z_TILE + 8 && my >= 4.7 * Z_TILE && my <= 7.3 * Z_TILE && (dx < 0)) {
+            zState.doorBumpCd = 1.4;
+            zPlayTone(130, 0.08, "square", 0.05, 80);
+            zFloatText(fx, my - 26, rm.locked.west === "remote" ? "NEED OPENER!" : "NEED VELVET KEY!", "#ffc20e");
+          } else if (rm.locked.south && !p.items[rm.locked.south] && p.y + p.h >= (Z_ROWS - 1) * Z_TILE - 8 && mx >= 4.7 * Z_TILE && mx <= 7.3 * Z_TILE && (dy > 0)) {
+            zState.doorBumpCd = 1.4;
+            zPlayTone(130, 0.08, "square", 0.05, 80);
+            zFloatText(fx, my - 26, rm.locked.south === "barKey" ? "NEED BAR KEY!" : "NEED KEY!", "#ffc20e");
+          } else if (zState.roomId === "r5" && !p.items.shield && p.y + p.h >= (Z_ROWS - 1) * Z_TILE - 8 && mx >= 4.7 * Z_TILE && mx <= 7.3 * Z_TILE && (dy > 0)) {
+            zState.doorBumpCd = 1.6;
+            zPlayTone(130, 0.08, "square", 0.05, 80);
+            zShowDialog("WAIT", "Glass shatters behind the bar! Better grab the Serving Platter in Dining 2 (west) before going in.");
+          }
+        }
+
+        if (rm.chest && !rm.chest.opened) {
+          var chx = (rm.chest.c + 0.5) * Z_TILE, chy = (rm.chest.r + 0.5) * Z_TILE;
+          if (Math.hypot(mx - chx, my - chy) < 56) {
+            rm.chest.opened = true;
+            if (rm.chest.item === "euray") {
+              var bonus = rm.chest.amount || 10;
+              p.euray += bonus;
+              zFloatText(chx, chy - 14, "+" + bonus + " EURAY", "#ffc20e");
+            } else {
+              p.items[rm.chest.item] = true;
+            }
+            zSfx("item");
+            zSpawnParticles(chx, chy, "#ffc20e", 18, 135);
+            syncZeldaHud();
+            zShowDialog(rm.chest.badge || "ITEM", rm.chest.text);
+            return;
+          }
+        }
+
+        if (rm.pickup && !rm.pickup.collected) {
+          var pkx = (rm.pickup.c + 0.5) * Z_TILE, pky = (rm.pickup.r + 0.5) * Z_TILE;
+          if (Math.hypot(mx - pkx, my - pky) < 46) {
+            rm.pickup.collected = true;
+            p.items[rm.pickup.item] = true;
+            zSfx("item");
+            zSpawnParticles(pkx, pky, "#f4f5fb", 16, 125);
+            syncZeldaHud();
+            zShowDialog(rm.pickup.badge, rm.pickup.text);
+            return;
+          }
+        }
+
+        if (rm.vendor && zState.vitoCooldown <= 0) {
+          var vx = rm.vendor.c * Z_TILE, vy = rm.vendor.r * Z_TILE;
+          if (Math.hypot(mx - vx, my - vy) < 56) {
+            openVitoShop();
+            return;
+          }
+        }
+
+        for (var d = rm.drops.length - 1; d >= 0; d--) {
+          var dr = rm.drops[d];
+          dr.bob += dt * 5;
+          if (Math.hypot(mx - dr.x, my - dr.y) < 38) {
+            rm.drops.splice(d, 1);
+            if (dr.kind === "euray") {
+              var add = dr.val || 1;
+              p.euray += add;
+              zSfx("coin");
+              zFloatText(dr.x, dr.y - 12, "+" + add + " EURAY", "#ffc20e");
+              syncZeldaHud();
+            } else if (dr.kind === "heart") {
+              p.hp = Math.min(p.maxHp, p.hp + 2);
+              zSfx("heart");
+              zFloatText(dr.x, dr.y - 12, "+1 HP", "#e02727");
+              syncZeldaHud();
+            } else if (dr.kind === "velvetKey") {
+              p.items.velvetKey = true;
+              zSfx("unlock");
+              zSpawnParticles(dr.x, dr.y, "#ffc20e", 22, 145);
+              syncZeldaHud();
+              zShowDialog("KEY", "You got a small key! This is the one that opens the velvet door at the front. Now you can finally get out of here.");
+              return;
+            }
+          }
+        }
+
+        for (var i = 0; i < rm.enemies.length; i++) {
+          var en = rm.enemies[i];
+          en.hopPhase += dt * 6;
+          if (en.flash > 0) en.flash = Math.max(0, en.flash - dt);
+
+          var ex = en.x + en.w / 2, ey = en.y + en.h / 2;
+
+          if (en.kind === "rudy") {
+            updateRudy(rm, en, dt, mx, my);
+            if (Math.hypot(mx - (en.x + en.w / 2), my - (en.y + en.h / 2)) < 36) {
+              if (p.shieldHeld) {
+                var pushR = Math.atan2(ey - my, ex - mx);
+                en.vx = Math.cos(pushR) * 200;
+                if (en.atkState === "melee_lunge") {
+                  en.atkState = "stunned";
+                  en.atkTimer = 0.85;
+                  en.windup = 0;
+                  zFloatText(ex, ey - 24, "BLOCKED!", "#ffc20e", { bg: "#0b0e24", life: 0.75 });
+                }
+                zSfx("bounce");
+                zSpawnParticles((mx + ex) / 2, (my + ey) / 2, "#ffc20e", 7, 90);
+              } else {
+                damagePlayer(1, ex, ey);
+              }
+            }
+          } else if (en.kind === "nonna") {
+            en.x += en.patrolDir * 105 * dt;
+            if (en.x < 1.35 * Z_TILE) { en.x = 1.35 * Z_TILE; en.patrolDir = 1; }
+            if (en.x > Z_W - 1.35 * Z_TILE - en.w) { en.x = Z_W - 1.35 * Z_TILE - en.w; en.patrolDir = -1; }
+
+            en.cooldown -= dt;
+            if (en.cooldown <= 0.35 && en.cooldown > 0) en.windup = 1;
+            else en.windup = 0;
+            if (en.cooldown <= 0) {
+              en.cooldown = 1.6;
+              var bang = Math.atan2(my - ey, mx - ex);
+              zState.projectiles.push({
+                kind: "absinthe",
+                x: ex, y: ey - 18,
+                vx: Math.cos(bang) * 220,
+                vy: Math.sin(bang) * 220,
+                spin: 0,
+                bounced: false
+              });
+              zPlayTone(320, 0.08, "triangle", 0.04, 180);
+            }
+          } else if (en.kbTimer > 0) {
+            en.kbTimer -= dt;
+            var kx = en.x + en.vx * dt, ky = en.y + en.vy * dt;
+            if (zState.roomId === "r17") kx = Math.max(CATALPA_MAX_CAM + 6, kx);
+            if (!zCollides(rm, kx, en.y, en.w, en.h)) en.x = kx;
+            if (!zCollides(rm, en.x, ky, en.w, en.h)) en.y = ky;
+          } else {
+            var eSpd = en.kind === "cop" ? 90 : 78;
+            if (en.kind === "goth") {
+              en.modeTimer -= dt;
+              if (en.modeTimer <= 0) {
+                en.mode = en.mode === "human" ? "bat" : "human";
+                en.modeTimer = en.mode === "bat" ? 2.4 : 2.8;
+                zSpawnParticles(ex, ey, "#b83d82", 10, 100);
+                zSfx("bat");
+              }
+              eSpd = en.mode === "bat" ? 132 : 74;
+            }
+            var dist = Math.hypot(mx - ex, my - ey);
+            var moveAng = Math.atan2(my - ey, mx - ex);
+            if (en.kind === "gd" && dist > 210) {
+              en.dirTimer -= dt;
+              if (en.dirTimer <= 0) {
+                en.dirTimer = 0.8 + Math.random() * 0.9;
+                moveAng = Math.random() * Math.PI * 2;
+                en.vx = Math.cos(moveAng); en.vy = Math.sin(moveAng);
+              }
+              var mx2 = en.x + en.vx * eSpd * 0.7 * dt;
+              var my2 = en.y + en.vy * eSpd * 0.7 * dt;
+              if (!zCollides(rm, mx2, en.y, en.w, en.h)) en.x = mx2;
+              if (!zCollides(rm, en.x, my2, en.w, en.h)) en.y = my2;
+            } else {
+              var wx = en.x + Math.cos(moveAng) * eSpd * dt;
+              var wy = en.y + Math.sin(moveAng) * eSpd * dt;
+              if (zState.roomId === "r17") wx = Math.max(CATALPA_MAX_CAM + 6, wx);
+              if (!zCollides(rm, wx, en.y, en.w, en.h)) en.x = wx;
+              if (!zCollides(rm, en.x, wy, en.w, en.h)) en.y = wy;
+            }
+
+            if (Math.hypot(mx - (en.x + en.w / 2), my - (en.y + en.h / 2)) < 32) {
+              if (p.shieldHeld) {
+                var push = Math.atan2(ey - my, ex - mx);
+                en.vx = Math.cos(push) * 230;
+                en.vy = Math.sin(push) * 230;
+                en.kbTimer = 0.14;
+                zSfx("bounce");
+                zSpawnParticles((mx + ex) / 2, (my + ey) / 2, "#ffc20e", 6, 85);
+              } else {
+                damagePlayer(1, ex, ey);
+              }
+            }
+          }
+        }
+
+        var pMinX = zState.roomId === "r17" ? zState.camX + 12 : 24;
+        var pMaxX = ((rm.cols || Z_COLS) * Z_TILE) - 24;
+
+        for (var j = zState.projectiles.length - 1; j >= 0; j--) {
+          var pr = zState.projectiles[j];
+          pr.x += pr.vx * dt;
+          pr.y += pr.vy * dt;
+          pr.spin += dt * 12;
+
+          if (!pr.bounced && Math.hypot(pr.x - mx, pr.y - my) < (p.shieldHeld ? 40 : 24)) {
+            if (p.shieldHeld) {
+              pr.bounced = true;
+              var boss = rm.enemies.find(function (e) { return e.kind === "nonna" || e.kind === "rudy"; });
+              if (boss) {
+                var rAng = Math.atan2(boss.y + boss.h / 2 - pr.y, boss.x + boss.w / 2 - pr.x);
+                pr.vx = Math.cos(rAng) * 350;
+                pr.vy = Math.sin(rAng) * 350;
+              } else {
+                pr.vx = -pr.vx * 1.4; pr.vy = -pr.vy * 1.4;
+              }
+              zSfx("bounce");
+              zSpawnParticles(pr.x, pr.y, "#ffc20e", 10, 140);
+              zFloatText(pr.x, pr.y - 14, "BOUNCE!", "#ffc20e");
+              continue;
+            } else {
+              damagePlayer(1, pr.x, pr.y);
+              zSpawnParticles(pr.x, pr.y, pr.kind === "dye" ? "#b45309" : "#22c55e", 10, 110);
+              zState.projectiles.splice(j, 1);
+              continue;
+            }
+          }
+
+          if (pr.bounced) {
+            var hitBoss = false;
+            for (var k = rm.enemies.length - 1; k >= 0; k--) {
+              var eb = rm.enemies[k];
+              if (Math.hypot(pr.x - (eb.x + eb.w / 2), pr.y - (eb.y + eb.h / 2)) < 38) {
+                var dmgVal = (eb.kind === "rudy") ? 2 : 1;
+                damageEnemy(rm, k, dmgVal, pr.x, pr.y);
+                zState.projectiles.splice(j, 1);
+                hitBoss = true;
+                break;
+              }
+            }
+            if (hitBoss) continue;
+          }
+
+          if (pr.x < pMinX || pr.x > pMaxX || pr.y < 24 || pr.y > Z_H - 24) {
+            zSpawnParticles(pr.x, pr.y, pr.kind === "dye" ? "#b45309" : "#22c55e", 6, 85);
+            zState.projectiles.splice(j, 1);
+          }
+        }
+
+        if (zState.boomerang) {
+          var bm = zState.boomerang;
+          bm.spin += dt * 18;
+          if (!bm.returning) {
+            var step = 370 * dt;
+            bm.x += bm.dx * step;
+            bm.y += bm.dy * step;
+            bm.dist += step;
+            if (bm.dist >= bm.maxDist || bm.x < pMinX + 12 || bm.x > pMaxX - 10 || bm.y < 34 || bm.y > Z_H - 34) {
+              bm.returning = true;
+              bm.hitSet = [];
+            }
+          } else {
+            var retA = Math.atan2(my - bm.y, mx - bm.x);
+            bm.x += Math.cos(retA) * 390 * dt;
+            bm.y += Math.sin(retA) * 390 * dt;
+            if (Math.hypot(mx - bm.x, my - bm.y) < 30) {
+              zState.boomerang = null;
+            }
+          }
+          if (zState.boomerang) {
+            for (var m = rm.enemies.length - 1; m >= 0; m--) {
+              var eg = rm.enemies[m];
+              if (eg.kind === "nonna") continue;
+              if (Math.hypot(bm.x - (eg.x + eg.w / 2), bm.y - (eg.y + eg.h / 2)) < 36 && bm.hitSet.indexOf(eg) === -1) {
+                bm.hitSet.push(eg);
+                damageEnemy(rm, m, 2, bm.x, bm.y);
+                if (zState.catalpaPhase === "mike_victory") break;
+                bm.returning = true;
+              }
+            }
+          }
+        }
+      }
+
+      /* =====================================================================
+         PURE ASCII TERMINAL RENDERER (12x12 Viewport @ 48px/Tile)
+         ===================================================================== */
+      function zAsciiLines(lines, cx, cy, size, color, opts) {
+        opts = opts || {};
+        var lh = opts.lh || size * 0.98;
+        var y0 = cy - ((lines.length - 1) * lh) / 2;
+        zCtx.save();
+        zCtx.font = (opts.weight || "bold") + " " + size + "px " + Z_FONT;
+        zCtx.textAlign = "center";
+        zCtx.textBaseline = "middle";
+        if (opts.bg) {
+          var maxLen = 0;
+          for (var a = 0; a < lines.length; a++) if (lines[a].length > maxLen) maxLen = lines[a].length;
+          var bw = maxLen * size * 0.62 + (opts.padX || 6);
+          var bh = lines.length * lh + (opts.padY || 4);
+          zCtx.fillStyle = opts.bg;
+          zCtx.fillRect(cx - bw / 2, cy - bh / 2, bw, bh);
+        }
+        for (var i = 0; i < lines.length; i++) {
+          var ly = y0 + i * lh;
+          var txt = lines[i];
+          if (opts.shadow !== false) {
+            zCtx.fillStyle = "#0b0e24";
+            zCtx.fillText(txt, cx + 1, ly + 1);
+          }
+          zCtx.fillStyle = (opts.lineColors && opts.lineColors[i]) || color;
+          zCtx.fillText(txt, cx, ly);
+        }
+        zCtx.restore();
+      }
+
+      function zDrawWallTile(c, r, style) {
+        var x = c * Z_TILE, y = r * Z_TILE;
+        var fg = "rgba(244, 245, 251, 0.48)", lines = ["#####", "#===#", "#####"];
+        if (style === "freezer") {
+          fg = "#00a0c6"; lines = ["#####", "#---#", "#####"];
+        } else if (style === "kitchen") {
+          fg = "rgba(244, 245, 251, 0.52)"; lines = ["+---+", "|#=#|", "+---+"];
+        } else if (style === "dining") {
+          fg = "#b83d82"; lines = ["#####", "#*#*#", "#####"];
+        } else if (style === "bar") {
+          fg = "rgba(244, 245, 251, 0.45)"; lines = ["+===+", "|:::|", "+===+"];
+        } else if (style === "street") {
+          fg = "#2a3799"; lines = ["#####", "=###=", "#####"];
+        } else if (style === "catalpa") {
+          fg = r === 0 ? "#2a3799" : "#2a3799";
+          lines = r === 0 ? ["^~^~^", "#####", "-----"] : ["-----", "#####", "v~v~v"];
+        }
+        zCtx.fillStyle = "#0b0e24";
+        zCtx.fillRect(x, y, Z_TILE, Z_TILE);
+        zAsciiLines(lines, x + Z_TILE / 2, y + Z_TILE / 2, 16, fg, { lh: 16, shadow: false });
+      }
+
+      function drawDoorTile(c, r, side, locked, lockType) {
+        var x = c * Z_TILE, y = r * Z_TILE;
+        var cx = x + Z_TILE / 2, cy = y + Z_TILE / 2;
+        if (!locked) {
+          zCtx.fillStyle = "#000000";
+          zCtx.fillRect(x, y, Z_TILE, Z_TILE);
+          var pulse = Math.sin(zState.time * 5) > 0 ? "#ffc20e" : "#00a0c6";
+          var arrow = side === "west" ? ["<<<"] : side === "east" ? [">>>"] : side === "north" ? ["^ ^"] : ["v v"];
+          zAsciiLines(arrow, cx, cy, 15, pulse, { lh: 16, shadow: false });
+          return;
+        }
+        zCtx.fillStyle = "#0b0e24";
+        zCtx.fillRect(x, y, Z_TILE, Z_TILE);
+        if (lockType === "velvetKey") {
+          zAsciiLines(["|###|", "|{*}|", "|###|"], cx, cy, 16, "#b83d82", {
+            lh: 16, lineColors: ["#b83d82", "#ffc20e", "#b83d82"]
+          });
+        } else if (lockType === "remote") {
+          var blink = Math.sin(zState.time * 8) > 0 ? "#e02727" : "#ffc20e";
+          zAsciiLines(["|===|", "|[X]|", "|===|"], cx, cy, 16, "#00a0c6", {
+            lh: 16, lineColors: ["#00a0c6", blink, "#00a0c6"]
+          });
+        } else if (lockType === "shield") {
+          zAsciiLines(["|===|", "|(S)|", "|===|"], cx, cy, 16, "#00a0c6", {
+            lh: 16, lineColors: ["#00a0c6", "#ffc20e", "#00a0c6"]
+          });
+        } else {
+          zAsciiLines(["[===]", "|[O]|", "[===]"], cx, cy, 16, "rgba(244,245,251,0.72)", {
+            lh: 16, lineColors: ["rgba(244,245,251,0.72)", "#ffc20e", "rgba(244,245,251,0.72)"]
+          });
+        }
+      }
+
+      function drawMomHouse(ob) {
+        var x = ob.c * Z_TILE;
+        var y = ob.r * Z_TILE;
+        var w = ob.w * Z_TILE;
+        var h = ob.h * Z_TILE;
+        var muted = "rgba(244, 245, 251, 0.56)";
+
+        /* House exterior siding */
+        zCtx.fillStyle = "#14183f";
+        zCtx.fillRect(x, y, w, h);
+
+        /* Pitched ASCII roof edge along left side & top */
+        zCtx.fillStyle = "#0b0e24";
+        zCtx.fillRect(x, y, w, Z_TILE * 1.1);
+        zAsciiLines([
+          " /\\ /\\ /\\ /\\ /\\ /\\ ",
+          "/==================\\"
+        ], x + w / 2, y + 26, 14, "#b83d82", { lh: 16 });
+
+        /* Chimney puff */
+        var puff = Math.sin(zState.time * 3) > 0 ? "~  ~" : " ~~ ";
+        zAsciiLines([puff, "[##]"], x + w - 42, y + 6, 13, "rgba(244,245,251,0.65)", { lh: 13 });
+
+        /* Upper window & sign */
+        zAsciiLines([
+          "+--------------+",
+          "| MOM'S HOUSE  |",
+          "| [+|+]  [+|+] |",
+          "+--------------+"
+        ], x + w / 2, y + 102, 13, "#f4f5fb", {
+          lh: 15,
+          lineColors: [muted, "#ffc20e", "#00a0c6", muted]
+        });
+
+        /* Lower porch / front door */
+        zAsciiLines([
+          "+--------------+",
+          "|   .------.   |",
+          "|   | FRONT|   |",
+          "|   |  o   |   |",
+          "|   '------'   |",
+          "+--------------+"
+        ], x + w / 2, y + h - 54, 13, muted, {
+          lh: 15,
+          lineColors: [muted, "#b83d82", "#ffc20e", "#ffc20e", "#b83d82", muted]
+        });
+
+        /* Garage bay opening: rows 4..7 (world y = 192..384) */
+        var gx = x + 6;
+        var gy = 4 * Z_TILE + 4;
+        var gw = w - 12;
+        var gh = 4 * Z_TILE - 8;
+
+        /* Pitch-black interior revealed as door rolls up */
+        zCtx.fillStyle = "#000000";
+        zCtx.fillRect(gx, gy, gw, gh);
+        zCtx.strokeStyle = "#00a0c6";
+        zCtx.lineWidth = 2;
+        zCtx.strokeRect(gx, gy, gw, gh);
+
+        var openFrac = Math.max(0, Math.min(1, zState.garageAnim || 0));
+        if (openFrac < 0.99) {
+          var closedH = gh * (1 - openFrac);
+          zCtx.save();
+          zCtx.beginPath();
+          zCtx.rect(gx + 1, gy + 1, gw - 2, closedH);
+          zCtx.clip();
+
+          zCtx.fillStyle = "#1a2057";
+          zCtx.fillRect(gx + 1, gy + 1, gw - 2, closedH);
+
+          var rowStep = 22;
+          var totalRows = Math.ceil(gh / rowStep);
+          for (var s = 0; s < totalRows; s++) {
+            var sy = gy + 12 + s * rowStep - openFrac * gh;
+            if (sy < gy - 12 || sy > gy + closedH + 12) continue;
+            var slatTxt = (s === totalRows - 2) ? "|==[  HANDLE  ]==|" : "|================|";
+            var slatCol = (s === totalRows - 2) ? "#ffc20e" : "#f4f5fb";
+            zAsciiLines([slatTxt], gx + gw / 2, sy, 13, slatCol, { lh: 14, shadow: false });
+          }
+          zCtx.restore();
+        }
+
+        if (openFrac > 0.05 && openFrac < 0.98) {
+          var warnCol = Math.sin(zState.time * 16) > 0 ? "#e02727" : "#ffc20e";
+          zAsciiLines(["[*]"], gx + 12, gy - 8, 13, warnCol, { bg: "#0b0e24", padX: 2, padY: 1 });
+        }
+
+        if (openFrac >= 0.95) {
+          zAsciiLines(["[  OPEN GARAGE  ]"], gx + gw / 2, gy + 10, 11, "rgba(0,160,198,0.55)", { shadow: false });
+        }
+      }
+
+      function drawObstacle(ob) {
+        if (ob.kind === "momHouse") { drawMomHouse(ob); return; }
+
+        var x = ob.c * Z_TILE, y = ob.r * Z_TILE, w = ob.w * Z_TILE, h = ob.h * Z_TILE;
+        var cx = x + w / 2, cy = y + h / 2;
+        var muted = "rgba(244, 245, 251, 0.58)";
+
+        zCtx.fillStyle = "#0b0e24";
+        zCtx.fillRect(x + 2, y + 2, w - 4, h - 4);
+
+        if (ob.kind === "shelf") {
+          var shLines = ob.h > 1
+            ? ["+-----------+", "|[=][o][=]| |", "|===========|", "|[o][=][o]| |", "+-----------+"]
+            : ["+-------------+", "|[=][o][=][o] |", "+-------------+"];
+          zAsciiLines(shLines, cx, cy, 14, muted, { lh: ob.h > 1 ? 17 : 13 });
+        } else if (ob.kind === "veal") {
+          var sway = Math.round(Math.sin(zState.time * 2) * 3);
+          zAsciiLines(["====+===="], cx, y + 12, 16, muted, { lh: 14 });
+          zAsciiLines(["  \\|/  ", " (V E) ", " (A L) ", "  \\_/  "], cx + sway, cy + 8, 16, "#e02727", {
+            lh: 16, lineColors: ["#f4f5fb", "#e02727", "#e02727", "#e02727"]
+          });
+        } else if (ob.kind === "parm") {
+          zAsciiLines(["    /\\    ", "   /  \\   ", "  /PARM\\  ", " /o  o  \\ ", "/________\\"], cx, cy + 2, 15, "#ffc20e", {
+            lh: 16, lineColors: ["#ffc20e", "#ffc20e", "#f4f5fb", "#ffc20e", "#ffc20e"]
+          });
+        } else if (ob.kind === "counter" || ob.kind === "potrack") {
+          if (ob.kind === "potrack") {
+            zAsciiLines(["+--------+", "| [_](O) |", "|  d  b  |", "| (o)[_] |", "+--------+"], cx, cy, 14, muted, {
+              lh: 17, lineColors: [muted, "#f4f5fb", muted, "#f4f5fb", muted]
+            });
+          } else {
+            var span = Math.max(4, Math.floor((ob.w * 5) - 2));
+            var bar = "+" + Array(span + 1).join("-") + "+";
+            var mid = "|" + Array(span + 1).join("=") + "|";
+            var cLines = ob.h > 1 ? [bar, mid, "|   ++   |", mid, bar] : [bar, mid, bar];
+            if (ob.w > 3) {
+              var fullMid = "|" + Array(Math.floor(span / 2)).join(" =") + " |";
+              cLines = [bar, fullMid, bar];
+            }
+            zAsciiLines(cLines, cx, cy, 15, muted, { lh: ob.h > 1 ? 17 : 13 });
+          }
+        } else if (ob.kind === "sink") {
+          var drip = Math.sin(zState.time * 8) > 0 ? "~ ~ ~" : " ~ ~ ";
+          zAsciiLines(["+-----------+", "|  ==[T]==  |", "|  |" + drip + "|  |", "|  [DISHES] |", "+-----------+"], cx, cy, 14, muted, {
+            lh: 17, lineColors: [muted, "#f4f5fb", "#00a0c6", "#f4f5fb", muted]
+          });
+        } else if (ob.kind === "stove") {
+          var steam = Math.sin(zState.time * 9) > 0 ? " ~  ~ " : "~    ~";
+          zAsciiLines(["+--------+", "|" + steam + "  |", "|(O) {PP}|", "|(o)  == |", "+--------+"], cx, cy, 14, muted, {
+            lh: 17, lineColors: [muted, "#f4f5fb", "#e02727", "#ffc20e", muted]
+          });
+        } else if (ob.kind === "cauldron") {
+          var bub = Math.sin(zState.time * 10) > 0 ? "o ~ O" : "~ O o";
+          zAsciiLines([".------.", "|" + bub + " |", "| SOUP |", "|======|", "'------'"], cx, cy, 14, muted, {
+            lh: 17, lineColors: [muted, "#ffc20e", "#e02727", muted, muted]
+          });
+        } else if (ob.kind === "table") {
+          var flame = Math.sin(zState.time * 14 + x) > 0 ? "*" : "+";
+          zAsciiLines(["+------+", "|  " + flame + "   |", "| ==== |", "| [__] |", "+------+"], cx, cy, 15, "#f4f5fb", {
+            lh: 16, lineColors: [muted, "#ffc20e", "#b83d82", "#f4f5fb", muted]
+          });
+        } else if (ob.kind === "cakeiseum") {
+          zAsciiLines(["  /^^\\  ", " [||||] ", "[=CAKE=]", "[======]", "^^^^^^^^"], cx, cy, 14, "#f4f5fb", {
+            lh: 17, lineColors: ["#ffc20e", "#f4f5fb", "#b83d82", "#f4f5fb", muted]
+          });
+        } else if (ob.kind === "stage") {
+          var spot = Math.sin(zState.time * 6) > 0 ? "*   *" : "  *  ";
+          zAsciiLines(["{" + spot + "  }", "|  o/  |", "| /|   |", "|/ | \\ |", "+------+"], cx, cy, 14, "#b83d82", {
+            lh: 17, lineColors: ["#ffc20e", "#f4f5fb", "#f4f5fb", "#b83d82", "#b83d82"]
+          });
+        } else if (ob.kind === "maitre") {
+          zAsciiLines(["+--------+", "|  BOOK  |", "+--------+"], cx, cy, 14, muted, {
+            lh: 13, lineColors: [muted, "#ffc20e", muted]
+          });
+        } else if (ob.kind === "bench") {
+          zAsciiLines(["{~~~~~~~~~~~~~~}", "[==============]", " |            | "], cx, cy, 14, "#b83d82", {
+            lh: 13, lineColors: ["#b83d82", "#f4f5fb", muted]
+          });
+        } else if (ob.kind === "bar") {
+          var spots = Math.sin(zState.time * 4) > 0 ? "*   *   *   *   *   *   *   *   *   *" : "  *   *   *   *   *   *   *   *   *  ";
+          zAsciiLines([
+            spots,
+            "====+====+====+====+====+====+====+====",
+            "| i |===| i |===| i |===| i |===| i |=="
+          ], cx, cy, 15, muted, {
+            lh: 14, lineColors: ["#ffc20e", "#b83d82", "#22c55e"]
+          });
+        } else if (ob.kind === "lamp") {
+          var glow = Math.sin(zState.time * 7 + x) > 0 ? "(*)" : "(+)";
+          if (ob.w === 1) {
+            zAsciiLines([glow, " | ", "_|_"], cx, cy, 15, "#ffc20e", {
+              lh: 14, lineColors: ["#ffc20e", muted, muted]
+            });
+          } else {
+            zAsciiLines(["  . " + glow + " . ", "   . | .  ", "     |    ", "    _|_   "], cx, cy, 15, "#ffc20e", {
+              lh: 18, lineColors: ["#ffc20e", muted, muted, muted]
+            });
+          }
+        } else if (ob.kind === "crate") {
+          zAsciiLines(["+------+", "|\\    /|", "| \\  / |", "| /  \\ |", "+------+"], cx, cy, 15, muted, { lh: 16 });
+        } else if (ob.kind === "fountain") {
+          var spray = Math.sin(zState.time * 8) > 0 ? "~ ^ ~" : "^ ~ ^";
+          zAsciiLines(["+------+", "| ~~~~ |", "|" + spray + " |", "| ~~~~ |", "+------+"], cx, cy, 15, "#00a0c6", {
+            lh: 16, lineColors: [muted, "#00a0c6", "#f4f5fb", "#00a0c6", muted]
+          });
+        } else if (ob.kind === "grave") {
+          zAsciiLines([" .-. ", "|RIP|", "|___|", "====="], cx, cy, 14, muted, {
+            lh: 19, lineColors: [muted, "#f4f5fb", muted, muted]
+          });
+        } else if (ob.kind === "vitoCart") {
+          var neonCol = Math.sin(zState.time * 8) > 0 ? "#ffc20e" : "#b83d82";
+          zAsciiLines(["[BarONlyFaNS]"], cx + 10, y - 12, 13, neonCol, { bg: "#0b0e24", padX: 6, padY: 3 });
+          zAsciiLines([
+            "//////////",
+            "+--------+",
+            "| #####  |",
+            "| (o o)  |",
+            "|  -m-   |",
+            "|/[VIT]\\ |",
+            "|        |",
+            "|$100 EU |",
+            "+--------+",
+            "//////////"
+          ], cx, cy, 14, "#f4f5fb", {
+            lh: 17,
+            lineColors: ["#b83d82", "#00a0c6", "#f4f5fb", "#f4f5fb", "#f4f5fb", "#00a0c6", muted, "#ffc20e", "#00a0c6", "#b83d82"]
+          });
+        }
+      }
+
+      function drawRoomBackground(rm) {
+        var c, r;
+        var maxCols = rm.cols || Z_COLS;
+        zCtx.fillStyle = "#000000";
+        zCtx.fillRect(0, 0, maxCols * Z_TILE, Z_H);
+
+        for (c = 0; c < maxCols; c++) {
+          zDrawWallTile(c, 0, rm.style);
+          zDrawWallTile(c, Z_ROWS - 1, rm.style);
+        }
+        for (r = 1; r < Z_ROWS - 1; r++) {
+          zDrawWallTile(0, r, rm.style);
+          if (rm.style !== "catalpa") zDrawWallTile(maxCols - 1, r, rm.style);
+        }
+
+        /* Catalpa Ave street art, sidewalks, signs & driveway */
+        if (rm.style === "catalpa") {
+          /* Sidewalks */
+          zCtx.fillStyle = "rgba(32, 42, 122, 0.22)";
+          zCtx.fillRect(Z_TILE, 2 * Z_TILE, 31 * Z_TILE, 1.5 * Z_TILE);
+          zCtx.fillRect(Z_TILE, 8.5 * Z_TILE, 31 * Z_TILE, 1.5 * Z_TILE);
+
+          /* Road curbs */
+          for (c = 1; c < 32; c++) {
+            zAsciiLines(["====="], c * Z_TILE + 24, 4 * Z_TILE - 2, 14, "rgba(244,245,251,0.3)", { shadow: false });
+            zAsciiLines(["====="], c * Z_TILE + 24, 8 * Z_TILE + 2, 14, "rgba(244,245,251,0.3)", { shadow: false });
+          }
+
+          /* Dashed yellow center line */
+          for (c = 1; c < 27; c += 2) {
+            zAsciiLines(["---"], c * Z_TILE + 24, 6 * Z_TILE, 16, "rgba(255,194,14,0.45)", { shadow: false });
+          }
+
+          /* Driveway leading up to the garage (cols 27..31, rows 4..7) */
+          zCtx.fillStyle = "rgba(244, 245, 251, 0.08)";
+          zCtx.fillRect(27 * Z_TILE, 4 * Z_TILE, 5 * Z_TILE, 4 * Z_TILE);
+          for (r = 4; r <= 7; r++) {
+            zAsciiLines([". . . . . . . . . ."], 29.5 * Z_TILE, r * Z_TILE + 24, 12, "rgba(244,245,251,0.18)", { shadow: false });
+          }
+
+          /* Street signage landmarks */
+          zAsciiLines(["[SUNRISE]", "   |   "], 1.8 * Z_TILE, 2.3 * Z_TILE, 11, "#00a0c6", { lh: 12, bg: "#0b0e24", padX: 3, padY: 1 });
+          zAsciiLines(["[CATALPA AVE ->]", "       |        "], 4.2 * Z_TILE, 3.1 * Z_TILE, 12, "#ffc20e", { lh: 13, bg: "#0b0e24", padX: 3, padY: 1 });
+          zAsciiLines(["[86]"], 13.5 * Z_TILE, 9.2 * Z_TILE, 11, "rgba(244,245,251,0.35)", { shadow: false });
+          zAsciiLines(["[MAIL]", "  ||  "], 27.6 * Z_TILE, 2.6 * Z_TILE, 11, "#00a0c6", { lh: 11, shadow: false });
+
+          /* Picket fence / bushes scenery along north & south lawns */
+          var lawnCols = [3, 7, 9, 13, 15, 19, 21, 25];
+          for (var lc = 0; lc < lawnCols.length; lc++) {
+            zAsciiLines(["(###)"], lawnCols[lc] * Z_TILE + 24, 1.5 * Z_TILE, 13, "rgba(34,197,94,0.4)", { shadow: false });
+            zAsciiLines(["(###)"], (lawnCols[lc] + 1) * Z_TILE + 24, 10.5 * Z_TILE, 13, "rgba(34,197,94,0.4)", { shadow: false });
+          }
+
+          /* Crime-scene tape barrier on west edge during final boss fight */
+          if (zState.catalpaPhase === "fight") {
+            var tapeX = CATALPA_MAX_CAM + 6;
+            for (r = 1; r < Z_ROWS - 1; r++) {
+              zAsciiLines([r % 2 === 0 ? "X" : "|"], tapeX, r * Z_TILE + 24, 14, r % 2 === 0 ? "#ffc20e" : "#e02727", { shadow: false });
+            }
+          }
+        }
+
+        if (rm.style === "bar") {
+          for (c = 1; c < Z_COLS - 1; c++) {
+            var bCol = c % 2 === 0 ? "#22c55e" : "rgba(244, 245, 251, 0.52)";
+            zAsciiLines(["[i|i]"], c * Z_TILE + Z_TILE / 2, (Z_ROWS - 1) * Z_TILE + 10, 13, bCol, { lh: 12, shadow: false });
+          }
+        }
+
+        var p = zState.player;
+        if (rm.exits.west) {
+          drawDoorTile(0, 5, "west", rm.locked.west && !p.items[rm.locked.west], rm.locked.west);
+          drawDoorTile(0, 6, "west", rm.locked.west && !p.items[rm.locked.west], rm.locked.west);
+        }
+        if (rm.exits.east) {
+          drawDoorTile(Z_COLS - 1, 5, "east", rm.locked.east && !p.items[rm.locked.east], rm.locked.east);
+          drawDoorTile(Z_COLS - 1, 6, "east", rm.locked.east && !p.items[rm.locked.east], rm.locked.east);
+        }
+        if (rm.exits.north) {
+          drawDoorTile(5, 0, "north", rm.locked.north && !p.items[rm.locked.north], rm.locked.north);
+          drawDoorTile(6, 0, "north", rm.locked.north && !p.items[rm.locked.north], rm.locked.north);
+        }
+        if (rm.exits.south) {
+          var sNeedKey = Boolean(rm.locked.south && !p.items[rm.locked.south]);
+          var sNeedShield = Boolean(rm.exits.south === "r7" && !p.items.shield);
+          var sLockType = sNeedKey ? rm.locked.south : "shield";
+          drawDoorTile(5, Z_ROWS - 1, "south", sNeedKey || sNeedShield, sLockType);
+          drawDoorTile(6, Z_ROWS - 1, "south", sNeedKey || sNeedShield, sLockType);
+        }
+      }
+
+      function drawEnemy(en) {
+        var cx = en.x + en.w / 2, cy = en.y + en.h / 2;
+        var flash = en.flash > 0;
+        var bob = Math.sin(en.hopPhase) * (en.kind === "gd" ? 3.5 : 2);
+
+        if (en.kind === "gd") {
+          zAsciiLines([
+            " _,,,_ ",
+            "(|>.<|)",
+            "(|||||)",
+            " '---' "
+          ], cx, cy + bob, 13, "#f4f5fb", {
+            lh: 12,
+            bg: flash ? null : "#000000",
+            padX: 1, padY: 1,
+            lineColors: flash ? null : ["rgba(244,245,251,0.72)", "#e02727", "#f4f5fb", "rgba(244,245,251,0.72)"]
+          });
+        } else if (en.kind === "nonna") {
+          zAsciiLines([
+            "  (@)  ",
+            "_#####_",
+            "(o|_|o)",
+            "/|[ ]|\\",
+            " /___\\ "
+          ], cx, cy, 14, flash ? "#f4f5fb" : "#e02727", {
+            lh: 13,
+            bg: "#000000",
+            padX: 2, padY: 1,
+            lineColors: flash ? null : ["#f4f5fb", "#f4f5fb", "#f4f5fb", "#e02727", "#e02727"]
+          });
+          if (en.windup > 0) {
+            zAsciiLines(["[A]!"], cx + 28, cy - 22, 14, "#22c55e", { bg: "#0b0e24", padX: 2, padY: 1 });
+          }
+        } else if (en.kind === "rudy") {
+          var dripChar = Math.sin(zState.time * 12) > 0 ? "|" : ".";
+          var isMeleeFlash = en.atkState === "melee_windup" && Math.floor(zState.time * 20) % 2 === 0;
+          var rFace = en.atkState === "stunned" ? "(X_x)" : (en.atkState === "melee_lunge" ? "(>_<)" : "(o_o)");
+          var rArms = en.atkState === "melee_lunge" ? "=[!|!]=" : (en.atkState === "cops_windup" ? "\\[|!|]/" : "/[|!|]\\");
+          var rLines = [
+            " ,===, ",
+            dripChar + rFace + dripChar,
+            rArms,
+            " || || "
+          ];
+          zAsciiLines(rLines, cx, cy + (en.atkState === "rudy_walk" ? bob : bob * 0.5), 14, "#f4f5fb", {
+            lh: 13,
+            bg: "#000000",
+            padX: 2, padY: 1,
+            lineColors: flash || isMeleeFlash
+              ? ["#f4f5fb", "#ffc20e", "#e02727", "#f4f5fb"]
+              : ["#92400e", "#f4f5fb", "#e02727", "rgba(244,245,251,0.75)"]
+          });
+          /* Animated dripping hair-dye streaks down temples */
+          zAsciiLines([dripChar + "     " + dripChar], cx, cy - 3, 13, "#d97706", { shadow: false });
+          if (en.atkState === "cops_windup") {
+            var sCol = Math.floor(zState.time * 14) % 2 === 0 ? "#e02727" : "#00a0c6";
+            zAsciiLines(["* [*] *"], cx, cy - 30, 14, sCol, { shadow: false });
+          } else if (en.atkState === "dye_windup") {
+            zAsciiLines(["~ ~ ~"], cx, cy - 28, 14, "#d97706", { shadow: false });
+          }
+        } else if (en.kind === "cop") {
+          var sirenCol = Math.floor(zState.time * 12 + en.hopPhase) % 2 === 0 ? "#00a0c6" : "#e02727";
+          zAsciiLines([
+            " [_!_] ",
+            " (o_o) ",
+            "/|[#]|/",
+            " d   b "
+          ], cx, cy + bob * 0.6, 12, "#00a0c6", {
+            lh: 11,
+            bg: "#000000",
+            padX: 1, padY: 1,
+            lineColors: flash ? null : [sirenCol, "#f4f5fb", "#00a0c6", "rgba(244,245,251,0.75)"]
+          });
+        } else if (en.kind === "goth") {
+          if (en.mode === "bat") {
+            var wingUp = Math.sin(zState.time * 20 + en.hopPhase) > 0;
+            var batLines = wingUp
+              ? ["/\\   /\\", "\\o\\_/o/", " 'vvv' "]
+              : [" _   _ ", "/o\\_/o\\", "\\/vvv\\/"];
+            zAsciiLines(batLines, cx, cy + bob, 14, flash ? "#f4f5fb" : "#b83d82", {
+              lh: 13,
+              lineColors: flash ? null : ["#b83d82", "#e02727", "#b83d82"]
+            });
+          } else {
+            zAsciiLines([
+              " /\\/\\ ",
+              " (x_x) ",
+              " /|#|\\ ",
+              " [B B] "
+            ], cx, cy + bob, 13, flash ? "#f4f5fb" : "#f4f5fb", {
+              lh: 12,
+              bg: "#000000",
+              padX: 1, padY: 1,
+              lineColors: flash ? null : ["rgba(244,245,251,0.65)", "#f4f5fb", "#b83d82", "#f4f5fb"]
+            });
+          }
+        }
+      }
+
+      function drawMike() {
+        var p = zState.player;
+        if (p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0) return;
+        var cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+
+        /* Special angry protesting animation (zero dialogue) */
+        if (zState.roomId === "r17" && zState.catalpaPhase === "mike_protest") {
+          var jx = Math.sin(zState.time * 48) * 3.5;
+          var jy = -Math.abs(Math.sin(zState.time * 22)) * 8;
+          var armAlt = Math.floor(zState.time * 14) % 2 === 0;
+          var pLines = armAlt
+            ? ["\\ _===_ /", " (>#<) ", "  [===]  ", "  d   b  "]
+            : ["_ _===_ _", " (>_<) ", "  [===]  ", "   d b   "];
+          zAsciiLines(pLines, cx + jx, cy + jy, 13, "#e02727", {
+            lh: 12,
+            bg: "#000000",
+            padX: 2, padY: 1,
+            lineColors: ["#ffc20e", "#e02727", "#00a0c6", "#f4f5fb"]
+          });
+          return;
+        }
+
+        /* Special victorious celebration animation */
+        if (zState.roomId === "r17" && (zState.catalpaPhase === "mike_victory" || zState.catalpaPhase === "done")) {
+          var vy = -Math.abs(Math.sin(zState.time * 14)) * 12;
+          var vAlt = Math.floor(zState.time * 10) % 2 === 0;
+          var vLines = vAlt
+            ? ["\\ _===_ /", " (^o^) ", "  [===]  ", "  d   b  "]
+            : ["| _===_ |", " (^v^) ", "  [===]  ", "   d b   "];
+          zAsciiLines(["*"], cx, cy + vy - 30, 16, "#ffc20e", { shadow: false });
+          zAsciiLines(vLines, cx, cy + vy, 13, "#ffc20e", {
+            lh: 12,
+            bg: "#000000",
+            padX: 2, padY: 1,
+            lineColors: ["#ffc20e", "#f4f5fb", "#00a0c6", "#f4f5fb"]
+          });
+          return;
+        }
+
+        var bob = Math.abs(Math.sin(p.walkPhase)) * 2.5;
+        var stepAlt = Math.sin(p.walkPhase * 1.1) > 0;
+
+        var feet = stepAlt ? " d   b " : "  d b  ";
+        var lines;
+        if (p.dir === "up") {
+          lines = [" _===_ ", "(#####)", "/[===]\\", feet];
+        } else if (p.dir === "left") {
+          lines = [" _===_ ", "(o_  ) ", "/[===] ", stepAlt ? " d  b  " : "  db   "];
+        } else if (p.dir === "right") {
+          lines = [" _===_ ", " (  _o)", " [===]\\", stepAlt ? "  b  d " : "   bd  "];
+        } else {
+          lines = [" _===_ ", "( o_o )", "/[===]\\", feet];
+        }
+
+        zAsciiLines(lines, cx, cy - bob, 13, "#00a0c6", {
+          lh: 12,
+          bg: "#000000",
+          padX: 1, padY: 1,
+          lineColors: ["#00a0c6", "#f4f5fb", "#00a0c6", "#f4f5fb"]
+        });
+
+        if (p.shieldHeld) {
+          var shPos = p.dir === "left" ? [cx - 28, cy, ["(", "(", "("]]
+            : p.dir === "right" ? [cx + 28, cy, [")", ")", ")"]]
+            : p.dir === "up" ? [cx, cy - 28, ["======="]]
+            : [cx, cy + 28, ["======="]];
+          zAsciiLines(shPos[2], shPos[0], shPos[1], 16, "#ffc20e", { lh: 12 });
+          zAsciiLines(["(   )"], cx, cy, 18, "rgba(244, 245, 251, 0.25)", { shadow: false });
+        }
+
+        if (p.atkTimer > 0) {
+          var swLines, sx = cx, sy = cy;
+          if (p.dir === "left") { swLines = ["<====|"]; sx = cx - 40; }
+          else if (p.dir === "right") { swLines = ["|====>"]; sx = cx + 40; }
+          else if (p.dir === "up") { swLines = ["  ^  ", " ||| ", " +++ "]; sy = cy - 40; }
+          else { swLines = [" +++ ", " ||| ", "  v  "]; sy = cy + 40; }
+          zAsciiLines(swLines, sx, sy, 16, "#f4f5fb", {
+            lh: 13, lineColors: ["#ffc20e", "#f4f5fb", "#ffc20e"]
+          });
+        }
+      }
+
+      function renderZelda() {
+        if (!zCtx || !zState) return;
+        var rm = zState.rooms[zState.roomId];
+        var camX = Math.round(zState.camX || 0);
+
+        zCtx.save();
+        if (zState.shake > 0) {
+          zCtx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+        }
+
+        /* World space (translated by -camX for scrolling rooms) */
+        zCtx.save();
+        zCtx.translate(-camX, 0);
+
+        drawRoomBackground(rm);
+        rm.obstacles.forEach(drawObstacle);
+
+        if (rm.chest) {
+          var chx = (rm.chest.c + 0.5) * Z_TILE, chy = (rm.chest.r + 0.5) * Z_TILE;
+          if (rm.chest.opened) {
+            zAsciiLines([".---.", "|___|", "'---'"], chx, chy, 15, "rgba(244,245,251,0.4)", { lh: 14, bg: "#0b0e24", padX: 2, padY: 1 });
+          } else {
+            var spark = Math.sin(zState.time * 6) > 0.2 ? "*" : " ";
+            zAsciiLines([".---." + spark, "|[?]|", "'---'"], chx, chy, 15, "#ffc20e", {
+              lh: 14, bg: "#0b0e24", padX: 2, padY: 1,
+              lineColors: ["#ffc20e", "#f4f5fb", "#ffc20e"]
+            });
+          }
+        }
+
+        if (rm.pickup && !rm.pickup.collected) {
+          var px = (rm.pickup.c + 0.5) * Z_TILE, py = (rm.pickup.r + 0.5) * Z_TILE;
+          var floatY = Math.sin(zState.time * 5) * 3;
+          zAsciiLines([" /\\ ", " || ", "-++-", " || "], px, py + floatY, 14, "#f4f5fb", {
+            lh: 11, bg: "#0b0e24", padX: 6, padY: 3,
+            lineColors: ["#f4f5fb", "#f4f5fb", "#ffc20e", "#ffc20e"]
+          });
+        }
+
+        if (zState.roomId === "r7" && zState.nonnaDefeated) {
+          var nx = 6.0 * Z_TILE, ny = 9.1 * Z_TILE;
+          zAsciiLines(["(@) Zzz", "=[___]="], nx, ny + Math.sin(zState.time * 3) * 2, 14, "rgba(244,245,251,0.7)", {
+            lh: 14, lineColors: ["#ffc20e", "#e02727"]
+          });
+        }
+
+        if (zState.roomId === "r17" && zState.rudyDefeated && zState.rudyDownPos) {
+          var rx = zState.rudyDownPos.x, ry = zState.rudyDownPos.y;
+          zAsciiLines(["~~ ~~~ ~~", " (X_X)  ", "=[___]= "], rx, ry + Math.sin(zState.time * 2) * 1.5, 13, "rgba(244,245,251,0.7)", {
+            lh: 13, lineColors: ["#b45309", "#f4f5fb", "#e02727"]
+          });
+        }
+
+        rm.drops.forEach(function (dr) {
+          var dy = Math.sin(dr.bob) * 3;
+          if (dr.kind === "euray") {
+            zAsciiLines(["<$>"], dr.x, dr.y + dy, 16, "#ffc20e", { bg: "#000000", padX: 2, padY: 1 });
+          } else if (dr.kind === "heart") {
+            zAsciiLines(["<3"], dr.x, dr.y + dy, 16, "#e02727", { bg: "#000000", padX: 2, padY: 1 });
+          } else if (dr.kind === "velvetKey") {
+            var pulse = Math.sin(zState.time * 7) > 0 ? "#ffc20e" : "#f4f5fb";
+            zAsciiLines(["o==TT"], dr.x, dr.y + dy, 16, pulse, { bg: "#0b0e24", padX: 4, padY: 2 });
+          }
+        });
+
+        rm.enemies.forEach(drawEnemy);
+        drawMike();
+
+        zState.projectiles.forEach(function (pr) {
+          if (pr.kind === "dye") {
+            var dFrames = ["(@)", "{~}", "[#]", "(~)"];
+            var df = dFrames[Math.floor(pr.spin) % dFrames.length];
+            zAsciiLines([df], pr.x, pr.y, 15, pr.bounced ? "#ffc20e" : "#d97706", {
+              bg: pr.bounced ? "#0b0e24" : "#451a03", padX: 2, padY: 1
+            });
+          } else {
+            var pFrames = ["[i]", "(a)", "[!]", "(A)"];
+            var frame = pFrames[Math.floor(pr.spin) % pFrames.length];
+            zAsciiLines([frame], pr.x, pr.y, 15, pr.bounced ? "#ffc20e" : "#22c55e", { bg: "#0b0e24", padX: 2, padY: 1 });
+          }
+        });
+
+        if (zState.boomerang) {
+          var bm = zState.boomerang;
+          var bFrames = ["( * )", "<(O)>", "[===]", "<(o)>"];
+          var bf = bFrames[Math.floor(bm.spin) % bFrames.length];
+          zAsciiLines([bf], bm.x, bm.y, 15, "#f4f5fb", { bg: "#000000", padX: 2, padY: 1 });
+        }
+
+        zCtx.font = "bold 14px " + Z_FONT;
+        zCtx.textAlign = "center";
+        zCtx.textBaseline = "middle";
+        zState.particles.forEach(function (par) {
+          zCtx.globalAlpha = Math.max(0, par.life / par.maxLife);
+          zCtx.fillStyle = par.color;
+          zCtx.fillText(par.ch || "*", par.x, par.y);
+        });
+        zCtx.globalAlpha = 1;
+
+        zState.floatTexts.forEach(function (ftx) {
+          var clampedX = Math.max(camX + 86, Math.min(camX + Z_W - 86, ftx.x));
+          var col = ftx.siren
+            ? (Math.floor(zState.time * 14) % 2 === 0 ? "#00a0c6" : "#e02727")
+            : ftx.color;
+          if (ftx.bg) {
+            zAsciiLines([ftx.text], clampedX, ftx.y, 14, col, { bg: ftx.bg, padX: 6, padY: 3 });
+          } else {
+            zCtx.font = "bold 14px " + Z_FONT;
+            zCtx.fillStyle = "#0b0e24";
+            zCtx.fillText(ftx.text, clampedX + 1, ftx.y + 1);
+            zCtx.fillStyle = col;
+            zCtx.fillText(ftx.text, clampedX, ftx.y);
+          }
+        });
+
+        zCtx.restore(); /* End world space */
+
+        /* Screen-space Boss HP bars */
+        var activeBoss = rm.enemies.find(function (e) { return e.kind === "nonna" || e.kind === "rudy"; });
+        if (activeBoss && (activeBoss.kind !== "rudy" || zState.catalpaPhase === "fight")) {
+          var label = activeBoss.kind === "rudy" ? "RUDY GIULIANI" : "AUNT NONNA";
+          var barCol = activeBoss.kind === "rudy" ? "#d97706" : "#b83d82";
+          var filled = Math.max(0, Math.round((activeBoss.hp / activeBoss.maxHp) * 12));
+          var barStr = "[" + Array(filled + 1).join("#") + Array(13 - filled).join(".") + "]";
+          zAsciiLines([label + " " + barStr], Z_W / 2, Z_H - 22, 15, barCol, {
+            bg: "#0b0e24", padX: 10, padY: 4, lineColors: [barCol]
+          });
+        }
+
+        /* Subtle scroll cue on west end of Catalpa Ave */
+        if (zState.roomId === "r17" && zState.catalpaPhase === "walk" && camX < CATALPA_MAX_CAM - 80) {
+          var cueCol = Math.sin(zState.time * 5) > 0 ? "#ffc20e" : "#00a0c6";
+          zAsciiLines(["EAST >>>"], Z_W - 60, 26, 13, cueCol, { bg: "#0b0e24", padX: 6, padY: 3 });
+        }
+
+        if (zState.transition > 0) {
+          zCtx.fillStyle = "rgba(11, 14, 36, " + (zState.transition / 0.22) + ")";
+          zCtx.fillRect(0, 0, Z_W, Z_H);
+        }
+
+        zCtx.restore();
+      }
+
+      function stepZelda(now) {
+        if (!zActive || !zState) return;
+        var dt = Math.min(0.05, (now - zLastMs) / 1000);
+        zLastMs = now;
+        var overlayOpen = !byId("z-overlay").classList.contains("hidden");
+        if (!overlayOpen) updateZelda(dt);
+        renderZelda();
+        zRaf = requestAnimationFrame(stepZelda);
+      }
+
+      /* ================================================================
+         KEYBOARD SHORTCUTS (CYOA / Scruples / High Scores)
+         ================================================================ */
+      function handleKeydown(e) {
+        var sceneView = byId("view-scene");
+        var scView = byId("view-scruples");
+        var hsView = byId("view-highscores");
+
+        if (hsView && hsView.classList.contains("active")) {
+          if (e.key === "Escape") goHub();
+          return;
+        }
+
+        if (scView && scView.classList.contains("active")) {
+          if (e.key === "Escape") { goHub(); return; }
+          if (e.target && e.target.tagName === "INPUT") return;
+          if (!scState.answered) {
+            if (e.key === "1" || e.key === "y" || e.key === "Y") {
+              e.preventDefault();
+              handleScAnswer("YES");
+            } else if (e.key === "2" || e.key === "n" || e.key === "N") {
+              e.preventDefault();
+              handleScAnswer("NO");
+            }
+          } else if (e.key === "Enter" || e.key === " ") {
+            var nextBtn = byId("btn-sc-next");
+            if (nextBtn) {
+              e.preventDefault();
+              nextBtn.click();
+            }
+          }
+          return;
+        }
+
+        if (!sceneView || !sceneView.classList.contains("active")) return;
+
+        if (e.key === "Escape") { goHub(); return; }
+        if (typeTimer && (e.key === " " || e.key === "Enter")) {
+          e.preventDefault();
+          stopTyping(true);
+          return;
+        }
+
+        var choicesWrap = byId("active-choices");
+        if (!choicesWrap || state.ended) return;
+        var buttons = choicesWrap.querySelectorAll(".choice-btn");
+        if (!buttons.length) return;
+
+        if (e.key === "1" || e.key === "a" || e.key === "A") {
+          e.preventDefault();
+          buttons[0].click();
+        } else if ((e.key === "2" || e.key === "b" || e.key === "B") && buttons[1]) {
+          e.preventDefault();
+          buttons[1].click();
+        } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          var activeIdx = -1;
+          for (var i = 0; i < buttons.length; i++) {
+            if (document.activeElement === buttons[i]) activeIdx = i;
+          }
+          var nextIdx = e.key === "ArrowDown"
+            ? (activeIdx + 1) % buttons.length
+            : (activeIdx <= 0 ? buttons.length - 1 : activeIdx - 1);
+          buttons[nextIdx].focus();
+          e.preventDefault();
+        }
+      }
+
+      /* ================================================================
+         EVENT WIRING & BOOTSTRAP
+         ================================================================ */
+      byId("btn-open-scruples").addEventListener("click", startScruples);
+      byId("btn-open-highscores").addEventListener("click", openHighScores);
+      byId("btn-hs-play").addEventListener("click", startScruples);
+      byId("btn-hs-hub").addEventListener("click", goHub);
+      byId("btn-sc-hub").addEventListener("click", goHub);
+      byId("btn-scene-hub").addEventListener("click", goHub);
+      byId("btn-reset").addEventListener("click", handleResetClick);
+      byId("btn-open-zelda").addEventListener("click", openZelda);
+      byId("btn-z-hub").addEventListener("click", goHub);
+      byId("btn-z-restart").addEventListener("click", restartZelda);
+      byId("btn-z-sfx").addEventListener("click", function () { zSfxOn = !zSfxOn; syncZeldaHud(); });
+      byId("btn-z-keys").addEventListener("click", function () {
+        var panel = byId("z-help-panel");
+        var btn = byId("btn-z-keys");
+        if (!panel || !btn) return;
+        var willShow = panel.classList.contains("hidden");
+        panel.classList.toggle("hidden", !willShow);
+        btn.setAttribute("aria-expanded", willShow ? "true" : "false");
+      });
+      byId("btn-z-start").addEventListener("click", function () {
+        zEnsureAudio();
+        byId("z-overlay").classList.add("hidden");
+      });
+      byId("btn-z-atk").addEventListener("click", zAttackKnife);
+      byId("btn-z-pie").addEventListener("click", zThrowPieTin);
+
+      byId("btn-copy-promo").addEventListener("click", function () {
+        var btn = byId("btn-copy-promo");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText("BIGWINNER").then(function () {
+            btn.textContent = "Copied!";
+          }, function () {
+            btn.textContent = "BIGWINNER";
+          });
+        } else {
+          btn.textContent = "BIGWINNER";
+        }
+      });
+
+      function bindShieldHold(el) {
+        if (!el) return;
+        el.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          zEnsureAudio();
+          zTouchShield = true;
+          el.classList.add("is-down");
+          if (zState) zState.player.btnShield = true;
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+          el.addEventListener(ev, function () {
+            zTouchShield = false;
+            el.classList.remove("is-down");
+            if (zState) zState.player.btnShield = false;
+          });
+        });
+      }
+      bindShieldHold(byId("btn-z-shd"));
+      bindShieldHold(byId("z-touch-shd"));
+
+      document.querySelectorAll("[data-zdir]").forEach(function (btn) {
+        var dir = btn.getAttribute("data-zdir");
+        btn.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          zEnsureAudio();
+          zTouchDir = dir;
+          btn.classList.add("is-down");
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+          btn.addEventListener(ev, function () {
+            if (zTouchDir === dir) zTouchDir = null;
+            btn.classList.remove("is-down");
+          });
+        });
+      });
+
+      byId("z-touch-atk").addEventListener("pointerdown", function (e) { e.preventDefault(); zEnsureAudio(); zAttackKnife(); });
+      byId("z-touch-pie").addEventListener("pointerdown", function (e) { e.preventDefault(); zEnsureAudio(); zThrowPieTin(); });
+
+      document.addEventListener("keydown", handleKeydown);
+
+      document.addEventListener("keydown", function (e) {
+        if (!byId("view-zelda").classList.contains("active")) return;
+        var key = String(e.key || "").toLowerCase();
+        if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(key) !== -1) e.preventDefault();
+        zEnsureAudio();
+
+        if (key === "escape") {
+          if (zState && zState.dialogOpen) zCloseDialog();
+          else goHub();
+          return;
+        }
+        if (zState && zState.dialogOpen) {
+          if ((key === " " || key === "enter" || key === "j") && zState.dialogCooldown <= 0) {
+            var okBtn = byId("btn-z-dialog-ok");
+            if (okBtn) okBtn.click();
+          }
+          return;
+        }
+        if (!byId("z-overlay").classList.contains("hidden")) {
+          if (key === "enter" || key === " ") {
+            var firstBtn = byId("z-overlay-actions").querySelector("button");
+            if (firstBtn) firstBtn.click();
+          }
+          return;
+        }
+        zKeys[key] = true;
+        if (key === " " || key === "j" || key === "z") zAttackKnife();
+        if (key === "e" || key === "l" || key === "c") zThrowPieTin();
+      });
+
+      document.addEventListener("keyup", function (e) {
+        delete zKeys[String(e.key || "").toLowerCase()];
+      });
+
+      window.addEventListener("blur", function () {
+        zKeys = {};
+        zTouchDir = null;
+        zTouchShield = false;
+        if (zState) zState.player.btnShield = false;
+      });
+
+      initHubAccordions();
+      buildAllQuestPaths();
+      loadState();
+      renderHub();
     })();
   </script>
 </body>
