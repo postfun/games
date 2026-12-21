@@ -874,6 +874,11 @@
     .btn-ghost { color: var(--muted); }
     .btn-ghost:hover, .btn-ghost:focus-visible { background: var(--indigo-bright); border-color: var(--sclera); color: var(--sclera); }
 
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
     .btn-sm {
       padding: 5px 9px;
       font-size: 0.76rem;
@@ -1061,6 +1066,7 @@
       var GAME_CONFIG = {
         storageKey: "barone_zone_s5_cyoa_v3",
         scScoresKey: "barone_zone_scruples_scores_v1",
+        scApiUrl: "https://script.google.com/macros/s/AKfycbwbv-wnv8sQzVE3RReO3R1chvenTULWhNFehCi3tLEF2X4ZcSVfIipBUlJEIZxGR3PJbg/exec",
         scRoundLength: 10
       };
 
@@ -2208,7 +2214,7 @@
       }
 
       /* ================================================================
-         SCRUPLES (10-Round Speed Quiz + Arcade High Scores)
+         SCRUPLES (10-Round Speed Quiz + Global Arcade High Scores)
          ================================================================ */
       var scState = {
         deck: [],
@@ -2218,6 +2224,7 @@
         questionStartMs: 0,
         answered: false,
         savedCurrentRun: false,
+        savingCurrentRun: false,
         lastSavedId: null,
         results: []
       };
@@ -2238,12 +2245,29 @@
         return Math.round((2.1 - sec * 0.1) * 10) / 10;
       }
 
+      /* Sanitize leaderboard rows coming from localStorage or the server */
+      function normalizeScScores(list) {
+        if (!Array.isArray(list)) return [];
+        var clean = [];
+        for (var i = 0; i < list.length; i++) {
+          var row = list[i];
+          if (!row || typeof row !== "object") continue;
+          clean.push({
+            id: String(row.id || ("row-" + i)),
+            name: String(row.name || "ANON").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 6) || "ANON",
+            score: Math.max(0, Number(row.score) || 0),
+            correct: Math.max(0, Math.min(GAME_CONFIG.scRoundLength, Number(row.correct) || 0))
+          });
+        }
+        clean.sort(function (a, b) { return b.score - a.score; });
+        return clean.slice(0, 10);
+      }
+
       function loadScScores() {
         try {
           var raw = window.localStorage.getItem(GAME_CONFIG.scScoresKey);
           if (!raw) return [];
-          var list = JSON.parse(raw);
-          return Array.isArray(list) ? list : [];
+          return normalizeScScores(JSON.parse(raw));
         } catch (err) {
           return [];
         }
@@ -2251,11 +2275,39 @@
 
       function saveScScores(list) {
         try {
-          window.localStorage.setItem(GAME_CONFIG.scScoresKey, JSON.stringify(list));
+          window.localStorage.setItem(GAME_CONFIG.scScoresKey, JSON.stringify(normalizeScScores(list)));
         } catch (err) {}
       }
 
-      function addScHighScore(name, score, correctCount) {
+      /* Pull latest global top 10 from Google Apps Script, falling back to local cache */
+      function syncScScoresFromServer(callback) {
+        if (!GAME_CONFIG.scApiUrl || !window.fetch) {
+          if (typeof callback === "function") callback(loadScScores());
+          return;
+        }
+        try {
+          window.fetch(GAME_CONFIG.scApiUrl, { method: "GET", redirect: "follow" })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              if (data && Array.isArray(data.scores)) {
+                var clean = normalizeScScores(data.scores);
+                saveScScores(clean);
+                renderHubScruplesScores();
+                if (typeof callback === "function") callback(clean);
+              } else if (typeof callback === "function") {
+                callback(loadScScores());
+              }
+            })
+            .catch(function () {
+              if (typeof callback === "function") callback(loadScScores());
+            });
+        } catch (err) {
+          if (typeof callback === "function") callback(loadScScores());
+        }
+      }
+
+      /* Save score locally right away, then POST to Google Apps Script (text/plain avoids CORS preflight) */
+      function addScHighScore(name, score, correctCount, callback) {
         var cleanName = String(name || "ANON").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 6);
         if (!cleanName) cleanName = "ANON";
         var id = Date.now() + "-" + Math.floor(Math.random() * 10000);
@@ -2266,9 +2318,38 @@
           score: score,
           correct: correctCount
         });
-        scores.sort(function (a, b) { return b.score - a.score; });
-        scores = scores.slice(0, 10);
         saveScScores(scores);
+
+        if (GAME_CONFIG.scApiUrl && window.fetch) {
+          try {
+            window.fetch(GAME_CONFIG.scApiUrl, {
+              method: "POST",
+              redirect: "follow",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                id: id,
+                name: cleanName,
+                score: score,
+                correct: correctCount
+              })
+            })
+              .then(function (res) { return res.json(); })
+              .then(function (data) {
+                if (data && Array.isArray(data.scores)) {
+                  saveScScores(data.scores);
+                  renderHubScruplesScores();
+                }
+                if (typeof callback === "function") callback(id);
+              })
+              .catch(function () {
+                if (typeof callback === "function") callback(id);
+              });
+          } catch (err) {
+            if (typeof callback === "function") callback(id);
+          }
+        } else if (typeof callback === "function") {
+          callback(id);
+        }
         return id;
       }
 
@@ -2313,6 +2394,12 @@
           body.innerHTML = buildScScoreTableHtml(null);
         }
         showScreen("view-highscores");
+        syncScScoresFromServer(function () {
+          var hsEl = byId("view-highscores");
+          if (body && hsEl && hsEl.classList.contains("active")) {
+            body.innerHTML = buildScScoreTableHtml(null);
+          }
+        });
       }
 
       function shuffle(arr) {
@@ -2341,6 +2428,7 @@
         scState.correctCount = 0;
         scState.answered = false;
         scState.savedCurrentRun = false;
+        scState.savingCurrentRun = false;
         scState.lastSavedId = null;
         scState.results = [];
 
@@ -2530,9 +2618,16 @@
         var input = byId("sc-name-input");
         if (saveBtn && input) {
           var doSave = function () {
-            scState.lastSavedId = addScHighScore(input.value, scState.score, scState.correctCount);
-            scState.savedCurrentRun = true;
-            renderScSummary();
+            if (scState.savingCurrentRun || scState.savedCurrentRun) return;
+            scState.savingCurrentRun = true;
+            saveBtn.disabled = true;
+            input.disabled = true;
+            saveBtn.textContent = "Saving...";
+            scState.lastSavedId = addScHighScore(input.value, scState.score, scState.correctCount, function () {
+              scState.savingCurrentRun = false;
+              scState.savedCurrentRun = true;
+              renderScSummary();
+            });
           };
           saveBtn.addEventListener("click", doSave);
           input.addEventListener("keydown", function (e) {
@@ -2672,6 +2767,7 @@
           var grid = byId("quest-grid");
           if (grid) grid.textContent = "Could not start the game: " + (err && err.message ? err.message : "unknown error");
         }
+        try { syncScScoresFromServer(); } catch (err) {}
       }
 
       if (document.readyState === "loading") {
