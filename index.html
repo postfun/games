@@ -828,6 +828,21 @@
       font-weight: 700;
     }
 
+    .sc-table tr.is-ellipsis td {
+      text-align: center;
+      color: var(--muted);
+      letter-spacing: 0.25em;
+      padding: 4px 8px;
+    }
+
+    .sc-rank-callout {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+    }
+
     /* ================================================================
        6. FLAT ASCII BRACKET BUTTONS & FOOTER
        ================================================================ */
@@ -2260,7 +2275,7 @@
           });
         }
         clean.sort(function (a, b) { return b.score - a.score; });
-        return clean.slice(0, 10);
+        return clean;
       }
 
       function loadScScores() {
@@ -2279,7 +2294,7 @@
         } catch (err) {}
       }
 
-      /* Pull latest global top 10 from Google Apps Script, falling back to local cache */
+      /* Pull latest global scores from Google Apps Script, falling back to local cache */
       function syncScScoresFromServer(callback) {
         if (!GAME_CONFIG.scApiUrl || !window.fetch) {
           if (typeof callback === "function") callback(loadScScores());
@@ -2287,7 +2302,10 @@
         }
         try {
           window.fetch(GAME_CONFIG.scApiUrl, { method: "GET", redirect: "follow" })
-            .then(function (res) { return res.json(); })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.json();
+            })
             .then(function (data) {
               if (data && Array.isArray(data.scores)) {
                 var clean = normalizeScScores(data.scores);
@@ -2306,51 +2324,64 @@
         }
       }
 
-      /* Save score locally right away, then POST to Google Apps Script (text/plain avoids CORS preflight) */
+      /* Save score locally first for instant fallback, then POST to Google Apps Script */
       function addScHighScore(name, score, correctCount, callback) {
         var cleanName = String(name || "ANON").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 6);
         if (!cleanName) cleanName = "ANON";
         var id = Date.now() + "-" + Math.floor(Math.random() * 10000);
-        var scores = loadScScores();
-        scores.push({
+        var entry = {
           id: id,
           name: cleanName,
-          score: score,
-          correct: correctCount
-        });
-        saveScScores(scores);
+          score: Math.max(0, Number(score) || 0),
+          correct: Math.max(0, Math.min(GAME_CONFIG.scRoundLength, Number(correctCount) || 0))
+        };
 
-        if (GAME_CONFIG.scApiUrl && window.fetch) {
-          try {
-            window.fetch(GAME_CONFIG.scApiUrl, {
-              method: "POST",
-              redirect: "follow",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
-                id: id,
-                name: cleanName,
-                score: score,
-                correct: correctCount
-              })
-            })
-              .then(function (res) { return res.json(); })
-              .then(function (data) {
-                if (data && Array.isArray(data.scores)) {
-                  saveScScores(data.scores);
-                  renderHubScruplesScores();
-                }
-                if (typeof callback === "function") callback(id);
-              })
-              .catch(function () {
-                if (typeof callback === "function") callback(id);
-              });
-          } catch (err) {
-            if (typeof callback === "function") callback(id);
-          }
-        } else if (typeof callback === "function") {
-          callback(id);
+        // Persist locally right away so offline/failed requests still keep the run
+        var localScores = loadScScores();
+        localScores.push(entry);
+        saveScScores(localScores);
+        renderHubScruplesScores();
+
+        var finish = function () {
+          if (typeof callback === "function") callback(id);
+        };
+
+        if (!GAME_CONFIG.scApiUrl || !window.fetch) {
+          window.setTimeout(finish, 0);
+          return id;
         }
+
+        try {
+          window.fetch(GAME_CONFIG.scApiUrl, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(entry)
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              if (data && Array.isArray(data.scores)) {
+                saveScScores(normalizeScScores(data.scores));
+                renderHubScruplesScores();
+              }
+              finish();
+            })
+            .catch(function () {
+              finish();
+            });
+        } catch (err) {
+          finish();
+        }
+
         return id;
+      }
+
+      function renderScScoreRowHtml(row, rank, highlightId) {
+        var cls = (highlightId && row.id === highlightId) ? " class='is-new'" : "";
+        return "<tr" + cls + "><td>" + rank + "</td><td>" + escapeHtml(row.name) + "</td><td class='num'>" + row.correct + "/10</td><td class='num'>" + row.score + "</td></tr>";
       }
 
       function buildScScoreTableHtml(highlightId) {
@@ -2360,9 +2391,60 @@
         }
         var html = "<div class='sc-table-wrap'><table class='sc-table'><thead><tr><th>#</th><th>Name</th><th class='num'>Hits</th><th class='num'>Score</th></tr></thead><tbody>";
         for (var i = 0; i < scores.length; i++) {
-          var row = scores[i];
-          var cls = (highlightId && row.id === highlightId) ? " class='is-new'" : "";
-          html += "<tr" + cls + "><td>" + (i + 1) + "</td><td>" + escapeHtml(row.name) + "</td><td class='num'>" + row.correct + "/10</td><td class='num'>" + row.score + "</td></tr>";
+          html += renderScScoreRowHtml(scores[i], i + 1, highlightId);
+        }
+        html += "</tbody></table></div>";
+        return html;
+      }
+
+      /* Compact end-of-round leaderboard: top 3, ellipses for gaps, and ±3 around the player */
+      function buildScEndOfRoundHtml(highlightId) {
+        var scores = loadScScores();
+        if (!scores.length) {
+          return "<p style='margin:0; font-size:0.86rem; color:var(--muted);'>No high scores yet. Play a round of Scruples to claim #1.</p>";
+        }
+
+        var playerIdx = -1;
+        if (highlightId) {
+          for (var i = 0; i < scores.length; i++) {
+            if (scores[i].id === highlightId) {
+              playerIdx = i;
+              break;
+            }
+          }
+        }
+
+        var indices = [];
+        var pushUnique = function (idx) {
+          if (idx >= 0 && idx < scores.length && indices.indexOf(idx) === -1) {
+            indices.push(idx);
+          }
+        };
+
+        for (var t = 0; t < Math.min(3, scores.length); t++) {
+          pushUnique(t);
+        }
+        if (playerIdx !== -1) {
+          for (var w = playerIdx - 3; w <= playerIdx + 3; w++) {
+            pushUnique(w);
+          }
+        }
+        indices.sort(function (a, b) { return a - b; });
+
+        var callout = playerIdx !== -1
+          ? "<p class='sc-rank-callout'>You're #" + (playerIdx + 1) + " on the leaderboard!</p>"
+          : "<p style='margin:0 0 8px; font-size:0.82rem; color:var(--muted);'>Save your score above to see where you rank.</p>";
+
+        var html = callout + "<div class='sc-table-wrap'><table class='sc-table'><thead><tr><th>#</th><th>Name</th><th class='num'>Hits</th><th class='num'>Score</th></tr></thead><tbody>";
+        for (var j = 0; j < indices.length; j++) {
+          var idx = indices[j];
+          if (j > 0 && idx > indices[j - 1] + 1) {
+            html += "<tr class='is-ellipsis'><td colspan='4'>...</td></tr>";
+          }
+          html += renderScScoreRowHtml(scores[idx], idx + 1, highlightId);
+        }
+        if (indices.length && indices[indices.length - 1] < scores.length - 1) {
+          html += "<tr class='is-ellipsis'><td colspan='4'>...</td></tr>";
         }
         html += "</tbody></table></div>";
         return html;
@@ -2606,7 +2688,7 @@
           "<details class='sc-rules'" + (scState.savedCurrentRun ? " open" : "") + ">" +
             "<summary>Arcade High Scores</summary>" +
             "<div class='sc-rules-body'>" +
-              buildScScoreTableHtml(scState.lastSavedId) +
+              buildScEndOfRoundHtml(scState.lastSavedId) +
             "</div>" +
           "</details>" +
           "<div class='btn-row' style='margin-top:18px;'>" +
@@ -2623,7 +2705,8 @@
             saveBtn.disabled = true;
             input.disabled = true;
             saveBtn.textContent = "Saving...";
-            scState.lastSavedId = addScHighScore(input.value, scState.score, scState.correctCount, function () {
+            scState.lastSavedId = addScHighScore(input.value, scState.score, scState.correctCount, function (savedId) {
+              if (savedId) scState.lastSavedId = savedId;
               scState.savingCurrentRun = false;
               scState.savedCurrentRun = true;
               renderScSummary();
